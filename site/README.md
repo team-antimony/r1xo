@@ -35,9 +35,12 @@ The site is deployed to the Cloudflare Pages project `r1xo-hub` (production doma
 `r1xo.imaginary.network`). Deployments are manual:
 
 ```powershell
-npx wrangler pages deploy site --project-name r1xo-hub --branch main
+cd site
+npx wrangler pages deploy . --project-name r1xo-hub --branch main
 ```
 
-Set `TURNSTILE_SECRET` in the Pages project before deploying the download gate. When renaming this
+Run it from inside `site/`: Pages Functions are resolved from `./functions` in the working
+directory, so deploying the parent directory would upload the static pages without the download
+gate. Set `TURNSTILE_SECRET` in the Pages project before deploying. When renaming this
 repository or the server repository, update the fallback defaults in `site/js/config.js`
 (`clientRepo`, `serverRepo`, `defaultBranch`).
