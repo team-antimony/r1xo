@@ -10,10 +10,10 @@ master.example.com {
 
     @api path /api/v1/servers* /health
     handle @api {
-        header Access-Control-Allow-Origin "*"
-        header Access-Control-Allow-Methods "GET, OPTIONS"
-        header Access-Control-Allow-Headers "Content-Type"
-        header Access-Control-Max-Age "600"
+        header >Access-Control-Allow-Origin "*"
+        header >Access-Control-Allow-Methods "GET, OPTIONS"
+        header >Access-Control-Allow-Headers "Content-Type"
+        header >Access-Control-Max-Age "600"
         header Vary "Origin"
 
         @options method OPTIONS
