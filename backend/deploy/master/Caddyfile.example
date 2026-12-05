@@ -1,12 +1,24 @@
 # Example Caddyfile for exposing the r1xo master server's read-only HTTP JSON API over HTTPS.
 # Replace master.example.com with your master DNS name.
+#
+# The API is meant to be called from a browser on another origin (e.g. the r1xo site on
+# Cloudflare Pages), so CORS and preflight are answered here at the edge. master.py also
+# answers OPTIONS itself, so this works with or without the proxy's help.
 
 master.example.com {
     encode zstd gzip
 
-    @api path /api/v1/servers /health
+    @api path /api/v1/servers* /health
     handle @api {
         header Access-Control-Allow-Origin "*"
+        header Access-Control-Allow-Methods "GET, OPTIONS"
+        header Access-Control-Allow-Headers "Content-Type"
+        header Access-Control-Max-Age "600"
+        header Vary "Origin"
+
+        @options method OPTIONS
+        respond @options 204
+
         reverse_proxy 127.0.0.1:20811
     }
 
@@ -14,3 +26,4 @@ master.example.com {
         respond "Not Found" 404
     }
 }
+

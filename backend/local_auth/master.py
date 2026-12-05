@@ -393,15 +393,31 @@ def build_getservers_responses(servers):
 
 def _make_http_handler(master):
     class MasterHTTPHandler(http.server.BaseHTTPRequestHandler):
+        def _cors_headers(self):
+            # The JSON API is read-only and public: any origin may call it.
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Methods', 'GET, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+            self.send_header('Access-Control-Max-Age', '600')
+
         def _send_json(self, status, payload):
             body = json.dumps(payload, ensure_ascii=True).encode('utf-8')
             self.send_response(status)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
             self.send_header('Cache-Control', 'no-store')
-            self.send_header('Access-Control-Allow-Origin', '*')
+            self._cors_headers()
             self.end_headers()
             self.wfile.write(body)
+
+        def do_OPTIONS(self):
+            # Answer CORS preflight directly so a frontend can call the API from another
+            # origin even when no reverse proxy in front of it sets the headers.
+            self.send_response(204)
+            self.send_header('Content-Length', '0')
+            self.send_header('Cache-Control', 'no-store')
+            self._cors_headers()
+            self.end_headers()
 
         def do_GET(self):
             parsed = urllib.parse.urlsplit(self.path)

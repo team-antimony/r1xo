@@ -496,6 +496,24 @@ class MasterHTTPTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 404)
         ctx.exception.close()
 
+        # CORS: a cross-origin frontend must be able to read the JSON API
+        req = urllib.request.Request(base + '/api/v1/servers', headers={'Origin': 'https://r1xo.example'})
+        with urllib.request.urlopen(req, timeout=2) as resp:
+            self.assertEqual(resp.headers.get('Access-Control-Allow-Origin'), '*')
+            json.loads(resp.read().decode('utf-8'))
+
+        # CORS preflight is answered by the master itself (204 + the allow headers)
+        req = urllib.request.Request(base + '/api/v1/servers', method='OPTIONS', headers={
+            'Origin': 'https://r1xo.example',
+            'Access-Control-Request-Method': 'GET',
+            'Access-Control-Request-Headers': 'content-type',
+        })
+        with urllib.request.urlopen(req, timeout=2) as resp:
+            self.assertEqual(resp.status, 204)
+            self.assertEqual(resp.headers.get('Access-Control-Allow-Origin'), '*')
+            self.assertIn('OPTIONS', resp.headers.get('Access-Control-Allow-Methods', ''))
+            self.assertEqual(resp.headers.get('Access-Control-Allow-Headers'), 'Content-Type')
+
 
 if __name__ == '__main__':
     unittest.main()
