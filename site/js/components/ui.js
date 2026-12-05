@@ -24,7 +24,7 @@ export function showToast(message) {
 export function renderCodeBlock(code) {
   if (!code) return "";
   const label = escapeHtml(code.label || "Command");
-  const content = escapeHtml(code.content || "");
+  const content = escapeHtml(code.content || "").replace(/([=:])/g, "$1<wbr>");
   return `
     <div class="code-block">
       <div class="code-head">

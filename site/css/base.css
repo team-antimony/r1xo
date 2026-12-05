@@ -8,11 +8,18 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-offset) + 0.5rem);
   background-color: var(--bg-base);
   color: var(--text-body);
   font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+[id] {
+  scroll-margin-top: calc(var(--nav-offset) + 0.5rem);
 }
 
 body {
@@ -178,34 +185,27 @@ img, svg {
   color: var(--blue);
 }
 
-/* Signature Demonware / CoDOL sweeping hairline rule */
-.sweep-rule {
-  position: relative;
-  height: 1px;
-  width: 100%;
-  background: var(--border);
-  overflow: hidden;
+/* In-view reveal: content stays visible if JS or IntersectionObserver is unavailable. */
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.sweep-rule::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 240px;
-  left: -240px;
-  background: linear-gradient(90deg, transparent, var(--blue), var(--blue-hi), transparent);
-  animation: ruleSweep 9s ease-in-out 1.5s infinite;
-}
-
-@keyframes ruleSweep {
-  0% { left: -240px; }
-  30%, 100% { left: 100%; }
+.reveal-item.is-visible {
+  animation: reveal-in 480ms var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .sweep-rule::after { animation: none; display: none; }
+  .reveal-item.is-visible { animation: none; }
+  .btn:active { transform: none; }
+  .mobile-drawer.open { animation: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;

@@ -220,20 +220,35 @@ export function initServersView() {
 
     const rows = getFilteredServers();
     if (!rows.length) {
-      const msg =
-        state.servers.length === 0
-          ? "No dedicated servers are currently heartbeating to this master."
-          : "No servers match your current filters.";
+      const isEmptyMaster = state.servers.length === 0;
+      const msg = isEmptyMaster
+        ? "No dedicated servers are currently heartbeating to this master."
+        : "No servers match your current filters.";
+      const note = isEmptyMaster
+        ? `Master is online and ready — point a dedicated server with <code>+set sv_master1 ${escapeHtml(master.udpAddress)}</code> to appear here.`
+        : "Try clearing the search box or unchecking Hide empty / Hide full.";
+      const actions = isEmptyMaster
+        ? `
+          <div class="empty-actions">
+            <a class="btn btn-primary btn-sm" href="./install.html">Host a server</a>
+            <a class="btn btn-outline btn-sm" href="${escapeHtml(SITE_CONFIG.urls.serverRepo)}" target="_blank" rel="noopener">Server files &#8599;</a>
+          </div>
+        `
+        : "";
       tableMount.innerHTML = `
         <div class="server-empty">
-          <p style="color: var(--text-strong); font-weight: 600; margin-bottom: 0.35rem;">${escapeHtml(msg)}</p>
-          <p style="font-size: 0.9rem; color: var(--text-dim);">
-            ${
-              state.servers.length === 0
-                ? `Master is online and ready — point a dedicated server with <code>+set sv_master1 ${escapeHtml(master.udpAddress)}</code> to appear here.`
-                : "Try clearing the search box or unchecking Hide empty / Hide full."
-            }
-          </p>
+          <span class="empty-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="7" rx="1"></rect>
+              <rect x="3" y="13" width="18" height="7" rx="1"></rect>
+              <path d="M7 7.5h.01M7 16.5h.01"></path>
+            </svg>
+          </span>
+          <div class="empty-body">
+            <p class="empty-title">${escapeHtml(msg)}</p>
+            <p class="empty-note">${note}</p>
+            ${actions}
+          </div>
         </div>
       `;
       return;
@@ -306,6 +321,7 @@ export function initServersView() {
     state.loading = true;
     if (refreshBtn) refreshBtn.disabled = true;
     updateSummary();
+    renderTable();
 
     try {
       const [healthRes, serversRes] = await Promise.all([

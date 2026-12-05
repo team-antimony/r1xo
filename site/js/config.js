@@ -1,18 +1,18 @@
 /**
  * Central site configuration.
  *
- * Designed to survive repository renames (e.g. r1-mod -> r1xo-client, r1-server -> r1xo-server):
+ * Designed to survive repository renames:
  * - All internal page assets use relative paths (./css, ./js, ./assets).
- * - When served on GitHub Pages (<org>.github.io/<repo>/), the client repo URL is auto-detected
- *   from window.location and falls back to the defaults below for local preview or custom domains.
+ * - On GitHub Pages (<org>.github.io/<repo>/) the client repo URL is auto-detected from
+ *   window.location; on the Cloudflare Pages custom domain it falls back to the defaults below.
  */
 
 const DEFAULTS = {
   brand: "r1xo",
   brandUpper: "R1XO",
   gameTitle: "Call of Duty: Online",
-  version: "0.1.0",
-  channel: "Beta 1",
+  version: "0.2.0",
+  channel: "Beta 2",
   compat: 1,
   targetBuilds: [
     { id: "319", label: "3.19.26.22", tag: "Retail", gamename: "CoDOL319" },
@@ -52,7 +52,7 @@ export const SITE_CONFIG = {
   clientRepo,
   urls: {
     clientRepo: `https://github.com/${org}/${clientRepo}`,
-    releases: `https://github.com/${org}/${clientRepo}/releases`,
+    releases: `https://github.com/${org}/${clientRepo}/releases/latest`,
     issues: `https://github.com/${org}/${clientRepo}/issues`,
     serverRepo: `https://github.com/${org}/${DEFAULTS.serverRepo}`,
     docFile: (relPath) =>

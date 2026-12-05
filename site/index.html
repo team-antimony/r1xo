@@ -3,12 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>r1xo — Call of Duty: Online</title>
-  <meta name="description" content="Community multiplayer client for Call of Duty: Online. Dedicated servers, offline progression, custom mods, and modern PC support.">
+  <title>r1xo — Call of Duty: Online (使命召唤OL)</title>
+  <meta name="description" content="Community multiplayer client for Call of Duty: Online.">
+  <meta name="keywords" content="r1xo, Call of Duty: Online, 使命召唤OL, 使命召唤Online, CODOL, multiplayer client, dedicated servers, custom maps">
   <meta name="theme-color" content="#111115">
-  <meta property="og:title" content="r1xo — Call of Duty: Online">
+  <meta name="color-scheme" content="dark">
+  <meta name="msapplication-TileColor" content="#111115">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="r1xo">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="r1xo — Call of Duty: Online (使命召唤OL)">
   <meta property="og:description" content="Community multiplayer client for Call of Duty: Online.">
-  <meta property="og:image" content="./assets/r1xo-banner.png">
+  <meta property="og:url" content="https://r1xo.imaginary.network/">
+  <meta property="og:image" content="https://r1xo.imaginary.network/assets/og-image.png">
+  <meta property="og:image:secure_url" content="https://r1xo.imaginary.network/assets/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="r1xo — Call of Duty: Online (使命召唤OL)">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="r1xo — Call of Duty: Online (使命召唤OL)">
+  <meta name="twitter:description" content="Community multiplayer client for Call of Duty: Online.">
+  <meta name="twitter:image" content="https://r1xo.imaginary.network/assets/og-image.png">
+  <meta name="twitter:image:alt" content="r1xo — Call of Duty: Online (使命召唤OL)">
+  <link rel="canonical" href="https://r1xo.imaginary.network/">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <link rel="mask-icon" href="./assets/r1xo-icon.svg" color="#2f80ff">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/r1xo-icon.svg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,19 +46,31 @@
   <div id="site-header-mount"></div>
 
   <main id="top">
-    <!-- Centered Hero (IW4x primary composition + canonical R1XO vectors) -->
+    <h1 class="sr-only">r1xo — Call of Duty: Online (使命召唤OL)</h1>
+    <!-- Centered hero -->
     <section class="hero">
       <div class="hero-backdrop" aria-hidden="true"></div>
       <div class="container hero-inner">
         <img class="hero-logo" src="./assets/r1xo-logo.svg" alt="R1XO" width="370" height="111">
-        <p class="hero-subtitle">Multiplayer client for Call of Duty: Online.</p>
+        <p class="hero-subtitle">Multiplayer client for Call of Duty: Online (使命召唤OL).</p>
 
         <div class="hero-cta">
-          <a class="btn btn-primary" href="./install.html">Install Guide</a>
-          <a class="btn btn-outline" href="./docs.html">Documentation</a>
+          <a class="btn btn-primary" href="./install.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/>
+            </svg>
+            <span>Install Guide</span>
+          </a>
+          <a class="btn btn-outline" href="./docs.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span>Documentation</span>
+          </a>
         </div>
 
-        <p class="hero-note">Requires your own copy of Call of Duty: Online.</p>
+        <p class="hero-note">Requires your own copy of the game.</p>
 
         <div class="hero-divider" aria-hidden="true"></div>
 
@@ -51,32 +85,37 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/>
             </svg>
-            <span>Releases</span>
+            <span>Latest release</span>
           </a>
+          <span class="hero-release" title="Public test build">
+            <span class="badge badge-blue" data-cfg-text="channel">Beta</span>
+            <span class="hero-release-version" data-cfg-text="version">2026.12.02</span>
+          </span>
           <span class="hero-platforms" aria-label="Supported platforms">
-            <span>Windows</span>
+            <span class="platform">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 4h8v7H3zM13 4h8v7h-8zM3 13h8v7H3zM13 13h8v7h-8z"/>
+              </svg>
+              Windows
+            </span>
             <span>&middot;</span>
-            <span>Linux / Proton</span>
+            <span class="platform">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="1"/>
+                <path d="m7 9 3 3-3 3M13 15h4"/>
+              </svg>
+              Linux / Proton
+            </span>
           </span>
         </div>
       </div>
-
-      <a class="hero-scroll" href="#about">
-        <span>About r1xo</span>
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
-        </svg>
-      </a>
     </section>
 
-    <div class="sweep-rule" aria-hidden="true"></div>
-
-    <!-- What r1xo adds (IW4x borderless 4-column grid, zero technical taxonomy) -->
-    <section class="section" id="about">
+    <!-- Features -->
+    <section class="section" id="features">
       <div class="container">
         <div class="section-center-head">
-          <h2>What r1xo adds</h2>
-          <p>Everything needed to keep Call of Duty: Online playable on private and community servers.</p>
+          <h2>Features</h2>
         </div>
 
         <div class="pillars-grid">
@@ -88,7 +127,7 @@
               <circle cx="7" cy="17" r="1" fill="currentColor"/>
             </svg>
             <h3>Dedicated servers</h3>
-            <p>Browse live community servers in-game or on the web, or spin up automatic private and LAN matches directly.</p>
+            <p>Browse community servers, or start a private or LAN match directly.</p>
           </div>
 
           <div class="pillar">
@@ -99,7 +138,7 @@
               <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
             <h3>Play with friends</h3>
-            <p>Full offline progression, saved loadouts, synced killcam cards, and direct match joining without official online services.</p>
+            <p>Offline progression, saved loadouts, killcams, and direct match joining.</p>
           </div>
 
           <div class="pillar">
@@ -109,7 +148,7 @@
               <polyline points="2 12 12 17 22 12"/>
             </svg>
             <h3>Mods and custom maps</h3>
-            <p>Run custom gametypes, trickshot lobbies, and ported maps with automatic server downloads and layered mod support.</p>
+            <p>Custom modes, trickshot lobbies, and community maps, with automatic downloads.</p>
           </div>
 
           <div class="pillar">
@@ -118,7 +157,7 @@
               <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
             </svg>
             <h3>Modern PC controls</h3>
-            <p>High frame-rate support, responsive mouse input, native Xbox and PlayStation controllers with rumble, and classic MW2 weapon feel.</p>
+            <p>High frame rates, responsive mouse input, controller support with rumble, and classic weapon feel.</p>
           </div>
 
           <div class="pillar">
@@ -133,8 +172,8 @@
               <line x1="9" y1="8" x2="15" y2="8"/>
               <line x1="17" y1="16" x2="23" y2="16"/>
             </svg>
-            <h3>In-game DevGui &amp; tools</h3>
-            <p>Built-in visual menu for lighting, fog, sun and day-cycle tweaks, live controller testing, and movement or collision overlays in private matches.</p>
+            <h3>In-game tools</h3>
+            <p>Visual tools for lighting, fog, and the sun cycle, controller testing, and movement overlays in private matches.</p>
           </div>
 
           <div class="pillar">
@@ -143,44 +182,13 @@
               <line x1="12" y1="19" x2="20" y2="19"/>
             </svg>
             <h3>Console, themes &amp; text</h3>
-            <p>Drop-down console with autocomplete, switchable menu themes, English and custom text overlays, and clean Windows or Proton support.</p>
+            <p>In-game console with autocomplete, menu themes, text overlays, and Windows or Proton support.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Getting started (IW4x 2-column symmetrical split) -->
-    <section class="section section-bordered">
-      <div class="container">
-        <div class="section-center-head">
-          <h2>Getting started</h2>
-          <p>Set up your client or jump straight into the operational reference.</p>
-        </div>
-
-        <div class="split-grid">
-          <div class="split-item">
-            <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/>
-            </svg>
-            <h3>Install r1xo</h3>
-            <p>Step-by-step setup for Windows, Linux via Proton, and building directly from source.</p>
-            <a class="text-cta" href="./install.html">Open install guide &rarr;</a>
-          </div>
-
-          <div class="split-item">
-            <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            </svg>
-            <h3>Read the docs</h3>
-            <p>Searchable reference covering launcher profiles, console commands, hosting, mods, controllers, and compatibility.</p>
-            <a class="text-cta" href="./docs.html">Browse documentation &rarr;</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- A few things to know (IW4x compact 3-row FAQ preview) -->
+    <!-- A few things to know -->
     <section class="section section-bordered">
       <div class="container-narrow">
         <div class="section-center-head">
@@ -190,11 +198,11 @@
         <div class="faq-minimal-list">
           <details class="faq-minimal-item">
             <summary>
-              <span>Which version of Call of Duty: Online is supported?</span>
+              <span>Which game version do I need?</span>
               <span class="faq-plus" aria-hidden="true">+</span>
             </summary>
             <div class="faq-minimal-body">
-              r1xo targets the 3.19.26.22 retail build out of the box, with legacy DLL detection retained for unpacked 3.3.3.3 QA clients.
+              Use the retail 3.19.26.22 release (build 1649370). Older QA builds are not supported.
             </div>
           </details>
 
@@ -204,7 +212,7 @@
               <span class="faq-plus" aria-hidden="true">+</span>
             </summary>
             <div class="faq-minimal-body">
-              No. You need your own copy of Call of Duty: Online. Neither the client nor the dedicated server distributes copyrighted game assets.
+              No. You need your own copy of the supported game. Neither the client nor the dedicated server distributes copyrighted game assets.
             </div>
           </details>
 
@@ -214,7 +222,7 @@
               <span class="faq-plus" aria-hidden="true">+</span>
             </summary>
             <div class="faq-minimal-body">
-              Yes. The launcher uses lightweight standard Windows UI with no administrator elevation required and runs cleanly under Proton, Lutris, or Wine.
+              Yes. It runs through Proton, Lutris, or Wine.
             </div>
           </details>
         </div>
@@ -225,29 +233,6 @@
       </div>
     </section>
 
-    <!-- Latest Release (IW4x horizontal archive row) -->
-    <section class="section section-bordered">
-      <div class="container-narrow">
-        <div class="section-center-head">
-          <h2>Releases</h2>
-          <p>Date-versioned builds published on GitHub.</p>
-        </div>
-
-        <div class="release-list">
-          <div class="release-row">
-            <div class="release-meta">
-              <span class="release-tag" data-cfg-text="version">2026.12.02</span>
-              <span class="badge badge-blue" data-cfg-text="channel">PTB</span>
-              <span class="release-desc">Public Testing Branch</span>
-            </div>
-            <div class="release-actions">
-              <a class="btn btn-outline btn-sm" data-cfg-href="changelog" href="#" target="_blank" rel="noopener">Changelog</a>
-              <a class="btn btn-primary btn-sm" data-cfg-href="releases" href="#" target="_blank" rel="noopener">Download</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <div id="site-footer-mount"></div>

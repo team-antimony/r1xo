@@ -9,6 +9,7 @@ import { initInstallView } from "./components/install-view.js";
 import { initDocsView } from "./components/docs-view.js";
 import { initFaqView } from "./components/faq-view.js";
 import { initServersView } from "./components/servers-view.js";
+import { initReveal } from "./components/reveal.js";
 import { bindCopyButtons } from "./components/ui.js";
 
 function hydrateConfigBindings() {
@@ -31,8 +32,7 @@ function hydrateConfigBindings() {
     serverRepo: SITE_CONFIG.urls.serverRepo,
     docClient: SITE_CONFIG.urls.docFile("docs/CLIENT.md"),
     docCompat: SITE_CONFIG.urls.docFile("docs/COMPATIBILITY.md"),
-    docArch: SITE_CONFIG.urls.docFile("docs/ARCHITECTURE.md"),
-    changelog: SITE_CONFIG.urls.docFile("CHANGELOG.md")
+    docArch: SITE_CONFIG.urls.docFile("docs/ARCHITECTURE.md")
   };
 
   document.querySelectorAll("[data-cfg-href]").forEach((el) => {
@@ -50,5 +50,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initDocsView();
   initFaqView();
   initServersView();
+  initReveal();
   bindCopyButtons(document);
 });

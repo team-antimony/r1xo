@@ -26,15 +26,18 @@ export function initShell(activePage = "home") {
       <div class="nav-wrap">
         <header class="site-header">
           <a class="brand-link" href="./index.html" aria-label="R1XO home">
-            <img class="brand-icon" src="./assets/r1xo-icon.svg" alt="" width="28" height="28">
             <img class="brand-logo" src="./assets/r1xo-logo.svg" alt="R1XO" height="22">
           </a>
 
           <nav class="nav-links" aria-label="Primary">${linksHtml}</nav>
 
           <div class="header-actions">
-            <a class="btn btn-outline btn-sm btn-desktop" href="${escapeHtml(SITE_CONFIG.urls.clientRepo)}" target="_blank" rel="noopener">GitHub</a>
-            <a class="btn btn-primary btn-sm btn-desktop" href="./install.html">Install</a>
+            <a class="btn btn-outline btn-sm btn-desktop" href="${escapeHtml(SITE_CONFIG.urls.clientRepo)}" target="_blank" rel="noopener">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/>
+              </svg>
+              <span>GitHub</span>
+            </a>
             <button
               type="button"
               class="nav-toggle"
@@ -58,6 +61,42 @@ export function initShell(activePage = "home") {
     `;
   }
 
+  if (headerMount) {
+    const navWrap = headerMount.querySelector(".nav-wrap");
+    const drawer = headerMount.querySelector("#mobile-drawer");
+    if (navWrap && drawer) {
+      const mobile = window.matchMedia("(max-width: 720px)");
+      let lastY = window.scrollY;
+      let frame = 0;
+      const setHidden = (hidden) => {
+        navWrap.classList.toggle("is-hidden", hidden);
+      };
+      const update = () => {
+        frame = 0;
+        const y = window.scrollY;
+        if (!mobile.matches || y <= 16 || drawer.classList.contains("open")) {
+          setHidden(false);
+        } else if (y > lastY + 8 && y > 72) {
+          setHidden(true);
+        } else if (y < lastY - 8) {
+          setHidden(false);
+        }
+        lastY = y;
+      };
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (!frame) frame = requestAnimationFrame(update);
+        },
+        { passive: true }
+      );
+      mobile.addEventListener?.("change", () => {
+        setHidden(false);
+        lastY = window.scrollY;
+      });
+    }
+  }
+
   const footerMount = document.getElementById("site-footer-mount");
   if (footerMount) {
     footerMount.innerHTML = `
@@ -70,12 +109,12 @@ export function initShell(activePage = "home") {
             <a href="./docs.html">Documentation</a>
             <a href="./faq.html">FAQ</a>
             <a href="${escapeHtml(SITE_CONFIG.urls.clientRepo)}" target="_blank" rel="noopener">GitHub</a>
-            <a href="${escapeHtml(SITE_CONFIG.urls.releases)}" target="_blank" rel="noopener">Releases</a>
-            <a href="${escapeHtml(SITE_CONFIG.urls.serverRepo)}" target="_blank" rel="noopener">Server</a>
+            <a href="${escapeHtml(SITE_CONFIG.urls.releases)}" target="_blank" rel="noopener">Latest release</a>
+            <a href="${escapeHtml(SITE_CONFIG.urls.serverRepo)}" target="_blank" rel="noopener">Server files</a>
           </nav>
           <p class="footer-legal">
             r1xo is an independent open-source project (${escapeHtml(SITE_CONFIG.license)}).
-            Call of Duty: Online is a trademark of Activision Publishing, Inc. and Tencent.
+            Call of Duty: Online (使命召唤OL / 使命召唤Online) is a trademark of Activision Publishing, Inc. and Tencent.
             No game files or assets are distributed here.
           </p>
         </div>

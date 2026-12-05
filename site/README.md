@@ -1,7 +1,8 @@
 # r1xo Website (`site/`)
 
-Static, modular multi-page website for **r1xo** (landing page, install guide, documentation hub, and FAQ).
-Served directly by GitHub Pages via `.github/workflows/pages.yml` with zero build step.
+Static, modular multi-page website for **r1xo** (landing page, install guide, documentation hub, FAQ,
+and the live server browser). Deployed to **Cloudflare Pages** as project `r1xo-hub` at
+`r1xo.imaginary.network`; there is no build step.
 
 ## Structure
 
@@ -9,11 +10,14 @@ Served directly by GitHub Pages via `.github/workflows/pages.yml` with zero buil
 - `install.html` — Tabbed install guides (3.19 Retail, 3.3.3.3 QA, Linux/Proton, Build from Source).
 - `docs.html` — Modular documentation workspace with instant `/` search and `#<module>` deep links.
 - `faq.html` — Filterable FAQ.
+- `servers.html` — Live server browser backed by `master.imaginary.network/api/v1/servers`.
+- `download.html` — Turnstile-gated server-data download form.
+- `functions/api/server-download.js` — Pages Function that verifies Turnstile and redirects to the
+  private server-data host; requires the `TURNSTILE_SECRET` environment variable on the project.
 - `css/` — Modular stylesheets (`tokens.css`, `base.css`, `layout.css`, `components.css`).
-- `js/config.js` — Central version, compatibility, and repository URL config (auto-detects `<org>.github.io/<repo>` on GitHub Pages).
+- `js/config.js` — Central version, compatibility, repository URL and master-server config.
 - `js/content/` — Data modules (`install.js`, `docs.js`, `faq.js`).
-- `js/components/` — Shared shell (`shell.js`) and interactive views (`nav.js`, `install-view.js`, `docs-view.js`, `faq-view.js`, `ui.js`).
-- `assets/` — Exact canonical R1XO vectors and banner copied from `branding/r1xo/`.
+- `js/components/` — Shared shell (`shell.js`) and interactive views (`nav.js`, `install-view.js`, `docs-view.js`, `faq-view.js`, `ui.js`, `reveal.js`).
 
 ## Local Preview
 
@@ -25,7 +29,15 @@ python -m http.server 8088 --directory site
 
 Then open `http://127.0.0.1:8088/`.
 
-## GitHub Pages Setup
+## Deployment
 
-In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
-When renaming this repository or the server repository, update the fallback defaults in `site/js/config.js` (`clientRepo`, `serverRepo`, `defaultBranch`).
+The site is deployed to the Cloudflare Pages project `r1xo-hub` (production domain
+`r1xo.imaginary.network`). Deployments are manual:
+
+```powershell
+npx wrangler pages deploy site --project-name r1xo-hub --branch main
+```
+
+Set `TURNSTILE_SECRET` in the Pages project before deploying the download gate. When renaming this
+repository or the server repository, update the fallback defaults in `site/js/config.js`
+(`clientRepo`, `serverRepo`, `defaultBranch`).

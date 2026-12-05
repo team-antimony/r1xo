@@ -1,4 +1,4 @@
-/* Page layout: floating glass nav (Warzone), centered IW4x hero, hairline sections, subpage header, compact footer */
+/* Page layout: floating glass nav, centered hero, hairline sections, subpage header, compact footer */
 
 .container {
   width: 100%;
@@ -14,7 +14,7 @@
   padding: 0 clamp(1.1rem, 3.2vw, 2.25rem);
 }
 
-/* ---- Floating Translucent Glass Navbar (Warzone-inspired) ---- */
+/* ---- Floating translucent glass navbar ---- */
 .nav-wrap {
   position: fixed;
   top: 0.9rem;
@@ -48,12 +48,6 @@
   align-items: center;
   gap: 0.55rem;
   flex-shrink: 0;
-}
-
-.brand-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
 }
 
 .brand-logo {
@@ -127,6 +121,18 @@
 
 .mobile-drawer.open {
   display: flex;
+  animation: drawer-in 180ms var(--ease-out);
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .mobile-drawer .nav-link {
@@ -138,10 +144,10 @@
   border-bottom: none;
 }
 
-/* ---- Centered Full-Bleed Hero (IW4x primary + steamgrid-hero.svg) ---- */
+/* ---- Centered full-bleed hero ---- */
 .hero {
   position: relative;
-  min-height: min(80vh, 700px);
+  min-height: min(46vh, 440px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -156,7 +162,7 @@
   z-index: 0;
   background:
     linear-gradient(180deg, rgba(17, 17, 21, 0.35) 0%, rgba(17, 17, 21, 0.58) 65%, var(--bg-base) 100%),
-    url("../assets/steamgrid-hero.svg") center / cover no-repeat;
+    url("../assets/hero.svg") center / cover no-repeat;
   pointer-events: none;
 }
 
@@ -231,6 +237,20 @@
   color: #ffffff;
 }
 
+.hero-release {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.hero-release-version {
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
 .hero-platforms {
   display: inline-flex;
   align-items: center;
@@ -241,23 +261,10 @@
   font-size: 0.82rem;
 }
 
-.hero-scroll {
-  position: absolute;
-  left: 50%;
-  bottom: 1.5rem;
-  transform: translateX(-50%);
-  z-index: 1;
+.hero-platforms .platform {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  letter-spacing: 0.04em;
-}
-
-.hero-scroll:hover {
-  color: #ffffff;
+  gap: 0.35rem;
 }
 
 /* ---- Subpage Header Band (Install, Docs, FAQ) ---- */
@@ -268,13 +275,26 @@
   overflow: hidden;
 }
 
+.page-hero--compact {
+  padding: calc(var(--nav-offset) + 1.5rem) 0 1.75rem;
+}
+
+.page-hero--compact .page-title {
+  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+  margin-bottom: 0.5rem;
+}
+
+.page-hero--compact + .section {
+  padding-top: 2rem;
+}
+
 .page-hero-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
   background:
     linear-gradient(180deg, rgba(17, 17, 21, 0.55) 0%, var(--bg-base) 100%),
-    url("../assets/steamgrid-hero.svg") center top / cover no-repeat;
+    url("../assets/hero.svg") center top / cover no-repeat;
   opacity: 0.55;
   pointer-events: none;
 }
@@ -306,7 +326,7 @@
   color: var(--text-dim);
 }
 
-/* ---- Landing Sections (IW4x hairline rhythm) ---- */
+/* ---- Landing sections ---- */
 .section {
   padding: var(--space-section) 0;
   scroll-margin-top: var(--nav-offset);
@@ -332,20 +352,11 @@
   font-size: 0.98rem;
 }
 
-/* IW4x borderless 3x2 feature grid */
+/* Borderless 3x2 feature grid */
 .pillars-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.75rem 2rem;
-}
-
-/* IW4x 2-column Getting Started split */
-.split-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 3rem;
-  max-width: 880px;
-  margin: 0 auto;
 }
 
 /* ---- Documentation Split Workspace ---- */
@@ -373,7 +384,7 @@
   padding: clamp(1.25rem, 2.5vw, 2rem);
 }
 
-/* ---- Compact Centered Footer (IW4x-inspired) ---- */
+/* ---- Compact centered footer ---- */
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--bg-void);
@@ -434,6 +445,59 @@
 }
 
 @media (max-width: 720px) {
+  :root {
+    --nav-offset: 64px;
+  }
+  /* Docked mobile header: scrolls away on the way down, returns on the way up. */
+  .nav-wrap {
+    top: 0;
+    padding: 0;
+    transition: transform 220ms var(--ease-out), visibility 0s linear 0s;
+  }
+  .nav-wrap.is-hidden {
+    transform: translateY(-100%);
+    visibility: hidden;
+    transition: transform 220ms var(--ease-out), visibility 0s linear 220ms;
+  }
+  .nav-wrap.is-hidden .site-header,
+  .nav-wrap.is-hidden .mobile-drawer {
+    pointer-events: none;
+  }
+  .site-header {
+    max-width: none;
+    margin: 0;
+    height: 56px;
+    padding: 0 1rem;
+    border-width: 0 0 1px;
+    border-color: var(--border-strong);
+    border-radius: 0;
+    background: var(--bg-surface);
+    box-shadow: 0 1px 0 var(--border-strong), 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .mobile-drawer {
+    margin: 0;
+    border-width: 0 0 1px;
+    border-color: var(--border-strong);
+    border-radius: 0;
+    background: var(--bg-panel);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    max-height: calc(100vh - 56px);
+    max-height: calc(100dvh - 56px);
+    overflow-y: auto;
+  }
+  .mobile-drawer .nav-link {
+    color: var(--text-body);
+  }
+  .mobile-drawer .nav-link.active {
+    color: var(--text-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--blue);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4rem;
+  }
+  .mobile-drawer .nav-link.active::after {
+    display: none;
+  }
   .nav-links,
   .header-actions .btn-desktop {
     display: none;
@@ -441,8 +505,7 @@
   .nav-toggle {
     display: inline-flex;
   }
-  .pillars-grid,
-  .split-grid {
+  .pillars-grid {
     grid-template-columns: 1fr;
   }
   .hero-platforms {
