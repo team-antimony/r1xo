@@ -44,3 +44,8 @@ directory, so deploying the parent directory would upload the static pages witho
 gate. Set `TURNSTILE_SECRET` in the Pages project before deploying. When renaming this
 repository or the server repository, update the fallback defaults in `site/js/config.js`
 (`clientRepo`, `serverRepo`, `defaultBranch`).
+
+## UI & CSS Standards
+
+- **CSS-first, minimal JS**: Use native HTML and pure CSS for drawers, tabs, accordions, and scroll reveals (`<details>`, checkbox/radio toggles, `@supports (animation-timeline: view())`). Keep JS strictly for dynamic features (master server fetch, docs search, clipboard copy).
+- **Spacing & standards**: Follow the 4 px (`--space-1`..`--space-6`) scale in `css/tokens.css`, avoid stacking global list margins onto Grid/Flex `gap`, keep zero undefined `var(--*)` tokens, avoid deprecated CSS properties, maintain `-webkit-backdrop-filter` parity, and preserve visible `:focus-visible` states and `prefers-reduced-motion` guards.
