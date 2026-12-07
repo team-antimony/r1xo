@@ -18,7 +18,7 @@ const DEFAULTS = {
     { id: "319", label: "3.19.26.22", tag: "Retail (1649370)", gamename: "CoDOL319" }
   ],
   githubOrg: "team-antimony",
-  clientRepo: "r1xo",
+  clientRepo: "r1xo-client",
   serverRepo: "r1xo-server",
   defaultBranch: "main",
   license: "GPL-3.0",

@@ -17,7 +17,7 @@ export const INSTALL_TABS = [
     steps: [
       {
         title: "Download the r1xo launcher",
-        body: "Download <code>r1xo-launcher-0.5.0-windows-x86_64.zip</code> (or <code>windows-x86</code> for 32-bit Windows) from the <a href=\"./download.html\">r1xo Download page</a>, and extract <code>r1xo.exe</code> anywhere you like (e.g. <code>C:\\Games\\r1xo\\</code>)."
+        body: "Download the launcher from the <a href=\"./download.html\">r1xo Download page</a> and extract <code>r1xo.exe</code> anywhere you like (e.g. <code>C:\\Games\\r1xo\\</code>). You do not need to hunt GitHub Releases for client zips — the launcher manages Client and Server updates for you."
       },
       {
         title: "Launch r1xo.exe and download the client mod",
@@ -48,12 +48,12 @@ devmap mp_seatown war`
     callout: {
       tone: "blue",
       title: "Server files and setup",
-      body: "The dedicated server binary and scripts are staged via the launcher's <strong>Releases</strong> tab, while game-derived server data is available separately on the <a href=\"./download.html\">download page</a>. Source code is in <a href=\"https://github.com/team-antimony/r1xo-server\" target=\"_blank\" rel=\"noopener\">r1xo-server &#8599;</a>."
+      body: "The dedicated server binary and scripts are staged via the launcher's <strong>Releases</strong> tab (server release archives are not distributed on GitHub; <a href=\"https://github.com/team-antimony/r1xo-server\" target=\"_blank\" rel=\"noopener\">r1xo-server &#8599;</a> is source-only). Game-derived server data is available separately on the <a href=\"./download.html\">download page</a>."
     },
     steps: [
       {
-        title: "Stage the server from the launcher (or extract manually)",
-        body: "In <code>r1xo.exe</code> &rarr; <strong>Releases</strong>, click <strong>Download</strong> on <strong>r1xo Dedicated Server</strong> to stage it into <code>C:\\ProgramData\\r1xo\\server\\</code>, or extract <code>r1xo-server-0.5.0.zip</code> to a short ASCII path outside Program Files."
+        title: "Stage the server from the launcher",
+        body: "In <code>r1xo.exe</code> &rarr; <strong>Releases</strong>, click <strong>Download</strong> on <strong>r1xo Dedicated Server</strong> to stage it into <code>C:\\ProgramData\\r1xo\\server\\</code>."
       },
       {
         title: "Point it at your 3.19 install (first run)",
