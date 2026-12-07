@@ -70,31 +70,6 @@ devmap mp_seatown war`
     ]
   },
   {
-    id: "linux-macos",
-    label: "Linux & macOS",
-    badge: "Cross-Platform",
-    summary:
-      "Runs via Wine, Proton, CrossOver, or Whisky with automatic WINEDLLOVERRIDES=\"version=n,b\".",
-    steps: [
-      {
-        title: "Get the launcher",
-        body: "Download the Linux or macOS build from the <a href=\"./download.html\">Download page</a> (when published) or build <code>launcher/</code> with <code>cargo build --release</code>."
-      },
-      {
-        title: "Stage Client & pick Game Directory",
-        body: "Download <strong>r1xo Client</strong> in <strong>Releases</strong> and select your retail <code>3.19.26.22</code> folder on <strong>Play</strong>."
-      },
-      {
-        title: "Override Wine (optional)",
-        body: "The launcher auto-detects Wine, Proton, CrossOver, Whisky, and GPTK. Override via CLI or environment:",
-        code: {
-          label: "bash",
-          content: `r1xo --game-dir ~/Games/codol --wine /usr/bin/wine`
-        }
-      }
-    ]
-  },
-  {
     id: "build-source",
     label: "Build from Source",
     badge: "Developer",
