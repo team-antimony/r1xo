@@ -24,26 +24,36 @@
     <section class="page-head">
       <div class="container">
         <span class="badge badge-blue">v0.5.0</span>
-        <h1>Download r1xo Launcher</h1>
+        <h1>Download r1xo</h1>
         <p class="lead">
-          Launcher for Call of Duty: Online 3.19.26.22 (build <code>1649370</code>).
+          Launcher for Call of Duty: Online.
           Client and dedicated server updates are downloaded and verified automatically inside the launcher.
         </p>
       </div>
     </section>
 
     <section class="section">
-      <div class="container-narrow launcher-dl-stack">
-        <div class="launcher-dl-card" data-launcher-download>
+      <div class="container-narrow launcher-dl-stack" data-download-hub>
+        <div class="launcher-dl-card">
+          <div class="launcher-dl-head">
+            <h2>Verification</h2>
+          </div>
+          <p class="launcher-dl-note">
+            Complete the check once to unlock both the launcher and dedicated server downloads below.
+          </p>
+          <div class="launcher-dl-widget" data-turnstile-slot data-sitekey="0x4AAAAAAGg_FUrOje8HquDS" data-action="download"></div>
+          <p class="launcher-dl-status" data-dl-status role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="launcher-dl-card">
           <div class="launcher-dl-head">
             <h2>r1xo Launcher</h2>
-            <span class="badge badge-emerald">3.19.26.22 (1649370)</span>
           </div>
           <p class="launcher-dl-note">
             Stages client and server files in <code>C:\ProgramData\r1xo</code> and verifies your retail
             <code>codoMP_client_shipRetail.exe</code> before launch.
           </p>
-          <form class="launcher-dl-form" method="POST" action="/api/launcher-download">
+          <form class="launcher-dl-form" method="POST" action="/api/launcher-download" data-dl-kind="launcher">
             <div class="launcher-dl-row">
               <label for="dl-page-target">Platform</label>
               <select id="dl-page-target" name="target" class="launcher-dl-select">
@@ -51,13 +61,24 @@
                 <option value="windows-x86">Windows 32-bit (x86)</option>
               </select>
             </div>
-            <div class="launcher-dl-widget" data-turnstile-slot data-sitekey="0x4AAAAAAGg_FUrOje8HquDS" data-action="launcher-download"></div>
-            <button type="submit" class="btn btn-primary" disabled>Download Launcher</button>
-            <p class="launcher-dl-status" data-dl-status role="status" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary" data-dl-btn disabled>Download Launcher</button>
           </form>
           <p class="launcher-dl-note">
             Linux (<code>amd64</code> / <code>aarch64</code>) and macOS (<code>aarch64</code>) builds coming soon.
           </p>
+        </div>
+
+        <div class="launcher-dl-card">
+          <div class="launcher-dl-head">
+            <h2>Dedicated Server Data</h2>
+          </div>
+          <p class="launcher-dl-note">
+            The server data archive is distributed separately because it contains game-derived tables and zones.
+            Private use only; verify its SHA-256 after download.
+          </p>
+          <form class="launcher-dl-form" method="POST" action="/api/server-download" data-dl-kind="server">
+            <button type="submit" class="btn btn-outline" data-dl-btn disabled>Download Server</button>
+          </form>
         </div>
 
         <div class="launcher-dl-links">
@@ -73,23 +94,6 @@
               CLI/env overrides, <code>r1xo.ini</code> keys, Steam/Discord toggles, console commands, and FastDL.
             </p>
           </a>
-        </div>
-
-        <div class="launcher-dl-card">
-          <div class="launcher-dl-head">
-            <h2>Dedicated Server Data</h2>
-          </div>
-          <p class="launcher-dl-note">
-            The server data archive is distributed separately because it contains game-derived tables and zones.
-            Complete the check below to continue to the host link.
-          </p>
-          <form class="launcher-dl-form" method="POST" action="/api/server-download">
-            <div class="launcher-dl-widget" data-turnstile-slot data-sitekey="0x4AAAAAAGg_FUrOje8HquDS" data-action="server-download"></div>
-            <button type="submit" class="btn btn-outline" disabled>Continue to Server Data</button>
-          </form>
-          <p class="launcher-dl-note">
-            Private use only. Do not redistribute the archive. Verify its SHA-256 after download.
-          </p>
         </div>
       </div>
     </section>

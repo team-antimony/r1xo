@@ -1,5 +1,17 @@
 const PROTON_URL = "https://drive.proton.me/urls/7EWP7T0VYW#Z5umHh1ibdYC";
-const SITE_HOST = "r1xo.imaginary.network";
+
+function getExpectedHostnames(env) {
+  const raw =
+    typeof env.TURNSTILE_HOSTNAMES === "string" && env.TURNSTILE_HOSTNAMES.trim()
+      ? env.TURNSTILE_HOSTNAMES
+      : "r1xo.imaginary.network";
+  return new Set(
+    raw
+      .split(",")
+      .map((h) => h.trim())
+      .filter(Boolean)
+  );
+}
 
 export async function onRequestGet() {
   return new Response("POST the download form.", {
@@ -9,9 +21,10 @@ export async function onRequestGet() {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.TURNSTILE_SECRET) {
-    return new Response("Download gate is not configured.", {
-      status: 503,
+  const expectedHostnames = getExpectedHostnames(env);
+  if (!env.TURNSTILE_SECRET || expectedHostnames.size === 0) {
+    return new Response("forbidden", {
+      status: 403,
       headers: { "Cache-Control": "no-store" },
     });
   }
@@ -19,36 +32,55 @@ export async function onRequestPost({ request, env }) {
   let token = "";
   try {
     const form = await request.formData();
-    token = form.get("cf-turnstile-response") || "";
+    token = form.get("cf-turnstile-response") ?? "";
   } catch {
     return new Response("Bad form submission.", {
       status: 400,
       headers: { "Cache-Control": "no-store" },
     });
   }
-  if (!token) {
-    return new Response("Complete the Turnstile check first.", {
-      status: 400,
+  if (typeof token !== "string" || token.length === 0 || token.length > 2048) {
+    return new Response("forbidden", {
+      status: 403,
       headers: { "Cache-Control": "no-store" },
     });
   }
 
-  const body = new URLSearchParams({
-    secret: env.TURNSTILE_SECRET,
-    response: token,
-    remoteip: request.headers.get("CF-Connecting-IP") || "",
-  });
-  const verified = await fetch(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    { method: "POST", body }
-  );
-  const result = await verified.json();
+  let result;
+  try {
+    const verified = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        signal: AbortSignal.timeout(10_000),
+        body: new URLSearchParams({
+          secret: env.TURNSTILE_SECRET,
+          response: token,
+          remoteip: request.headers.get("CF-Connecting-IP") || "",
+        }),
+      }
+    );
+    if (!verified.ok) {
+      return new Response("forbidden", {
+        status: 403,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    result = await verified.json();
+  } catch {
+    return new Response("forbidden", {
+      status: 403,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
   if (
-    !result.success ||
-    (result.hostname && result.hostname !== SITE_HOST) ||
-    (result.action && result.action !== "server-download")
+    result?.success !== true ||
+    (result?.action !== "server-download" && result?.action !== "download") ||
+    !expectedHostnames.has(result?.hostname)
   ) {
-    return new Response("Turnstile check failed. Try again.", {
+    return new Response("forbidden", {
       status: 403,
       headers: { "Cache-Control": "no-store" },
     });

@@ -112,7 +112,7 @@ async function handlePost({ request, env }) {
 
   if (
     verifyResult?.success !== true ||
-    verifyResult?.action !== "launcher-download" ||
+    (verifyResult?.action !== "launcher-download" && verifyResult?.action !== "download") ||
     !expectedHostnames.has(verifyResult?.hostname)
   ) {
     return fail(403, "forbidden");
