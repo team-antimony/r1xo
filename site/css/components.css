@@ -1158,16 +1158,38 @@
   transform: translateY(0);
 }
 
-/* ---- Launcher Download Card (Turnstile + R2) ---- */
+/* ---- Launcher Download Card ---- */
+.launcher-dl-stack {
+  display: grid;
+  gap: var(--space-5);
+}
+
 .launcher-dl-card {
   background: var(--bg-panel);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  padding: 1.5rem;
+  padding: var(--space-5);
+}
+
+.launcher-dl-card > :last-child {
+  margin-bottom: 0;
+}
+
+.launcher-dl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.launcher-dl-head h2 {
+  margin: 0;
 }
 
 .launcher-dl-lead {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
   color: var(--text-body);
   font-size: 0.95rem;
   line-height: 1.6;
@@ -1175,12 +1197,12 @@
 
 .launcher-dl-form {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .launcher-dl-row {
   display: grid;
-  gap: 0.35rem;
+  gap: var(--space-1);
 }
 
 .launcher-dl-row label {
@@ -1191,7 +1213,7 @@
 
 .launcher-dl-select {
   width: 100%;
-  padding: 0.6rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   background: var(--bg-well);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -1201,6 +1223,7 @@
 }
 
 .launcher-dl-select:focus-visible,
+.launcher-dl-link:focus-visible,
 .btn:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
@@ -1213,9 +1236,14 @@
   color: var(--text-dim);
 }
 
+.launcher-dl-card .launcher-dl-note + .launcher-dl-form,
+.launcher-dl-card .launcher-dl-form + .launcher-dl-note {
+  margin-top: var(--space-3);
+}
+
 .launcher-dl-foot {
-  margin-top: 1rem;
-  padding-top: 0.75rem;
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border);
 }
 
@@ -1223,8 +1251,31 @@
   color: var(--blue-hi);
 }
 
+.launcher-dl-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+.launcher-dl-link {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--t-fast) var(--ease-out);
+}
+
+.launcher-dl-link:hover {
+  border-color: var(--blue);
+}
+
+.launcher-dl-link h3 {
+  margin: 0;
+}
+
 .launcher-dl-widget {
-  margin: 0.25rem 0;
+  margin: var(--space-1) 0;
 }
 
 .launcher-dl-status {
@@ -1245,7 +1296,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .toast {
+  .toast,
+  .launcher-dl-link {
     transition: none;
   }
 }

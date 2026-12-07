@@ -51,7 +51,7 @@ export const SITE_CONFIG = {
   clientRepo,
   urls: {
     clientRepo: `https://github.com/${org}/${clientRepo}`,
-    releases: "./#download",
+    releases: "./download.html",
     issues: `https://github.com/${org}/${clientRepo}/issues`,
     serverRepo: `https://github.com/${org}/${DEFAULTS.serverRepo}`,
     docFile: (relPath) =>

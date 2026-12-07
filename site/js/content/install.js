@@ -1,5 +1,5 @@
 /**
- * Install guide content for r1xo 0.5.0 (Native WebView launcher + Cloudflare R2 staging).
+ * Install guide content for r1xo 0.5.0.
  */
 
 export const INSTALL_TABS = [
@@ -17,11 +17,11 @@ export const INSTALL_TABS = [
     steps: [
       {
         title: "Download the r1xo launcher",
-        body: "Download <code>r1xo-launcher-0.5.0-windows-x86_64.zip</code> (or <code>windows-x86</code> for 32-bit Windows) directly from the <a href=\"/#download\">main r1xo webpage</a> after completing the Turnstile check, and extract <code>r1xo.exe</code> anywhere you like (e.g. <code>C:\\Games\\r1xo\\</code>)."
+        body: "Download <code>r1xo-launcher-0.5.0-windows-x86_64.zip</code> (or <code>windows-x86</code> for 32-bit Windows) from the <a href=\"./download.html\">r1xo Download page</a>, and extract <code>r1xo.exe</code> anywhere you like (e.g. <code>C:\\Games\\r1xo\\</code>)."
       },
       {
         title: "Launch r1xo.exe and download the client mod",
-        body: "Double-click <code>r1xo.exe</code> (opens the native WebView launcher with zero background console window). On startup, r1xo checks <code>https://releases.imaginary.network</code> for updates. Open the <strong>Releases</strong> tab and click <strong>Download</strong> on <strong>r1xo Client</strong> to stage the mod DLLs and local backend into <code>C:\\ProgramData\\r1xo\\client\\</code> (verified by SHA-256)."
+        body: "Double-click <code>r1xo.exe</code> (opens the launcher with zero background console window). On startup, r1xo checks <code>https://releases.imaginary.network</code> for updates. Open the <strong>Releases</strong> tab and click <strong>Download</strong> on <strong>r1xo Client</strong> to stage the mod DLLs and local backend into <code>C:\\ProgramData\\r1xo\\client\\</code> (verified by SHA-256)."
       },
       {
         title: "Select your retail 3.19.26.22 Game Directory",
@@ -48,7 +48,7 @@ devmap mp_seatown war`
     callout: {
       tone: "blue",
       title: "Server files and setup",
-      body: "The dedicated server binary and scripts are staged via the launcher's <strong>Releases</strong> tab (from Cloudflare R2), while game-derived server data is available separately on the <a href=\"/download\" target=\"_blank\" rel=\"noopener\">server data download page &#8599;</a>. Source code is in <a href=\"https://github.com/team-antimony/r1xo-server\" target=\"_blank\" rel=\"noopener\">r1xo-server &#8599;</a>."
+      body: "The dedicated server binary and scripts are staged via the launcher's <strong>Releases</strong> tab, while game-derived server data is available separately on the <a href=\"./download.html\">download page</a>. Source code is in <a href=\"https://github.com/team-antimony/r1xo-server\" target=\"_blank\" rel=\"noopener\">r1xo-server &#8599;</a>."
     },
     steps: [
       {
@@ -96,7 +96,7 @@ devmap mp_seatown war`
     steps: [
       {
         title: "Download or build the native launcher",
-        body: "Grab the Linux or macOS launcher package from the <a href=\"/#download\">main r1xo webpage</a> (when published for your target), or build from <code>launcher/</code> with <code>cargo build --release</code>."
+        body: "Grab the Linux or macOS launcher package from the <a href=\"./download.html\">r1xo Download page</a> (when published for your target), or build from <code>launcher/</code> with <code>cargo build --release</code>."
       },
       {
         title: "Select your retail 3.19 folder and stage Client",

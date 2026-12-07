@@ -8,6 +8,7 @@ import { escapeHtml } from "./ui.js";
 
 const NAV_ITEMS = [
   { id: "home", label: "Home", href: "./index.html" },
+  { id: "download", label: "Download", href: "./download.html" },
   { id: "servers", label: "Servers", href: "./servers.html" },
   { id: "install", label: "Install", href: "./install.html" },
   { id: "docs", label: "Documentation", href: "./docs.html" },

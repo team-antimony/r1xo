@@ -8,7 +8,7 @@ export const DOC_MODULES = [
     title: "Launcher, Staging & Profiles",
     badge: "r1xo 0.5.0",
     lead:
-      "Cross-platform native WebView launcher (tao + wry) with ProgramData staging, strict retail PE verification, independent R2 updates, and zero background console in GUI mode.",
+      "Cross-platform launcher with ProgramData staging, strict retail PE verification, independent updates, and zero background console in GUI mode.",
     quick: [
       { key: "C:\\ProgramData\\r1xo", label: "Windows staging root" },
       { key: "r1xo.ini", label: "Active profile config" },
@@ -24,10 +24,10 @@ export const DOC_MODULES = [
             ["<code>--staging-dir</code> / <code>R1XO_STAGING_DIR</code>", "Override the staging root (explicit non-writable paths fail loudly)."],
             ["<code>--game-dir</code> / <code>R1XO_GAME_DIR</code>", "Override the retail <code>3.19.26.22</code> directory (legacy <code>R1MOD_GAME_DIR</code> also read)."],
             ["<code>--master</code> / <code>R1XO_MASTER</code>", "Override the UDP/HTTP master server address (legacy <code>R1_MASTER</code> also read)."],
-            ["<code>--manifest-url</code> / <code>R1XO_MANIFEST_URL</code>", "Override the Cloudflare R2 release manifest URL."],
+            ["<code>--manifest-url</code> / <code>R1XO_MANIFEST_URL</code>", "Override the release manifest URL."],
             ["<code>--no-auto-update</code> / <code>R1XO_NO_AUTO_UPDATE</code>", "Disable automatic updates for this launch."],
-            ["<code>--check-updates</code> / <code>--update-client</code> / <code>--update-server</code>", "Check or stage independent R2 releases headlessly."],
-            ["<code>--gui</code> / <code>--cli</code>", "Force the WebView window or headless CLI launch (attaches to parent console)."],
+            ["<code>--check-updates</code> / <code>--update-client</code> / <code>--update-server</code>", "Check or stage independent releases headlessly."],
+            ["<code>--gui</code> / <code>--cli</code>", "Force the launcher window or headless CLI launch (attaches to parent console)."],
             ["<code>--profile &lt;name&gt;</code> / <code>--list-profiles</code>", "Switch/clone active profile or list profiles in <code>profiles\\</code>."],
             ["<code>--set key=value</code>", "Set an <code>[r1xo]</code> key in the active profile (repeatable, saved)."],
             ["<code>--wine</code> / <code>R1XO_WINE</code>", "Override Wine/Proton/CrossOver/Whisky executable on Linux/macOS."]
