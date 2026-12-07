@@ -52,13 +52,7 @@ game_skip_intro=1`
 devmap mp_seatown war`
         }
       }
-    ],
-    context: {
-      title: "Technical details: what the launcher changes",
-      body: `<p>On launch, <code>r1xo.exe</code> updates four files inside <code>game_dir</code> so the retail client talks to loopback instead of the publisher's discontinued services: <code>dwauth.ini</code> (<code>127.0.0.1</code> ports <code>3075</code> / <code>8443</code>), <code>stun.ini</code> (<code>127.0.0.1</code>), <code>iips.ini</code> (<code>enable_iips=1</code>), and <code>cacert.pem</code> (appending your local CA). Every stock file is backed up once as <code>.orig</code>.</p>
-      <p>Nothing is added to the Windows certificate store, registry, hosts file, or system services. <code>r1-version.dll</code> forwards all 16 <code>VERSION.dll</code> exports to the system module and loads <code>r1-iips.dll</code> + <code>r1xo.dll</code> in-process before the packer entry point runs, so <code>r1xo.dll</code> applies the compatibility bypass in memory while the anti-cheat DLL stays stock on disk.</p>
-      <p><strong>Legacy 3.3.3.3 QA note:</strong> <code>r1xo.exe</code> targets 3.19.26.22. <code>r1xo.dll</code> still retains build detection for unpacked 3.3.3.3 QA clients when injected manually (see <code>docs/CLIENT.md</code>).</p>`
-    }
+    ]
   },
   {
     id: "dedicated-server",
@@ -105,13 +99,7 @@ host.cmd -DryRun                      :: print the command line only`
         title: "Stop it and read logs",
         body: "<code>stop.cmd</code> ends every client, backend and server started from that folder. Server log: <code>server\\data\\home\\&lt;mode&gt;\\main\\qconsole.log</code>; the client writes <code>client\\r1xo.log</code> and <code>client\\backend.log</code>.",
       }
-    ],
-    context: {
-      title: "Technical details: server archive contents",
-      body: `<p><code>r1xo-server.zip</code> expands to <code>host.cmd</code>, <code>stop.cmd</code>, <code>host.sh</code>, <code>stop.sh</code>, <code>README.md</code>, <code>EXCEPTIONS.md</code> and a <code>server\\</code> tree: <code>bin\\codoMP_319.exe</code>, <code>config\\</code>, <code>scripts\\</code>, and <code>data\\</code> (tables, zones, and the per-mode home the server writes). No Python and no 1.1.1.13 install are needed: the zones it needs are extracted from a stock IIPS install into <code>server\\data\\cache\\zones\\</code> on demand. The dedicated server is also confirmed to run cleanly under Wine on Linux.</p>
-      <p>Ports: <code>28962</code> multiplayer, <code>28966</code> zombies, <code>28970</code> private; master heartbeat UDP <code>20810</code>. The master lists a server only after it answers a <code>getinfo</code> challenge from the same address.</p>
-      <p>The archive is a private archival build and ships game-derived data. It is not part of the GPL-3.0 source release, and redistributing it is not covered by this repository's license. The server itself is built from a separate source tree that is not public yet.</p>`
-    }
+    ]
   },
   {
     id: "linux-proton",
@@ -151,11 +139,7 @@ uv run --with cryptography python -m local_auth.server \\
 backend_start=0`
         }
       }
-    ],
-    context: {
-      title: "Technical details: Wine / Proton behavior",
-      body: `<p>The launcher detects Wine via <code>ntdll!wine_get_version</code> and logs the version at startup. Because the launcher GUI uses standard <code>user32</code> / <code>comctl32</code> / <code>comdlg32</code> controls and <code>r1-iips.dll</code> removes elevation requirements, both the launcher and game start cleanly without Wine administrator workarounds. The <code>r1xo-server</code> dedicated server (<code>codoMP_319.exe</code>) is also confirmed to run under Wine.</p>`
-    }
+    ]
   },
   {
     id: "build-source",
@@ -196,10 +180,6 @@ cd backend
 uv run --with cryptography python -m unittest discover -s tests -v`
         }
       }
-    ],
-    context: {
-      title: "Technical details: build architecture",
-      body: `<p>The supported game is a 32-bit x86 MSVC binary, so the client DLL, IIPS shim, and launcher all compile as <code>Win32</code> with the static CRT. Staging copies of <code>r1xo.dll</code> and <code>r1-iips.dll</code> per launch means a running game holds only its staged copy — <code>build.bat</code> can rebuild while the game is open, and old run folders are pruned automatically on the next launch.</p>`
-    }
+    ]
   }
 ];
