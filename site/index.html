@@ -55,10 +55,13 @@
         <p class="hero-subtitle">Multiplayer client for Call of Duty: Online (使命召唤OL).</p>
 
         <div class="hero-cta">
-          <a class="btn btn-primary" href="./install.html">
+          <a class="btn btn-primary" href="#download">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/>
             </svg>
+            <span>Download Launcher</span>
+          </a>
+          <a class="btn btn-outline" href="./install.html">
             <span>Install Guide</span>
           </a>
           <a class="btn btn-outline" href="./docs.html">
@@ -81,15 +84,15 @@
             </svg>
             <span>GitHub</span>
           </a>
-          <a data-cfg-href="releases" href="#" target="_blank" rel="noopener">
+          <a data-cfg-href="releases" href="#download">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/>
             </svg>
-            <span>Latest release</span>
+            <span>Download</span>
           </a>
-          <span class="hero-release" title="Public test build">
-            <span class="badge badge-blue" data-cfg-text="channel">Beta</span>
-            <span class="hero-release-version" data-cfg-text="version">2026.12.02</span>
+          <span class="hero-release" title="Current release">
+            <span class="badge badge-blue" data-cfg-text="channel">Release</span>
+            <span class="hero-release-version" data-cfg-text="version">0.5.0</span>
           </span>
           <span class="hero-platforms" aria-label="Supported platforms">
             <span class="platform">
@@ -99,14 +102,42 @@
               Windows
             </span>
             <span>&middot;</span>
-            <span class="platform">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="16" rx="1"/>
-                <path d="m7 9 3 3-3 3M13 15h4"/>
-              </svg>
-              Linux / Proton
-            </span>
+            <span class="platform">Linux</span>
+            <span>&middot;</span>
+            <span class="platform">macOS</span>
           </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Launcher Download (Turnstile-gated Cloudflare R2) -->
+    <section class="section section-bordered" id="download">
+      <div class="container-narrow">
+        <div class="section-center-head">
+          <h2>Download Launcher</h2>
+        </div>
+
+        <div class="launcher-dl-card" data-launcher-download>
+          <p class="launcher-dl-lead">
+            Select your platform and complete the verification check to download the r1xo launcher from Cloudflare R2.
+            Client and dedicated server updates are managed automatically inside the launcher.
+          </p>
+          <form class="launcher-dl-form" method="POST" action="/api/launcher-download">
+            <div class="launcher-dl-row">
+              <label for="home-launcher-target">Platform</label>
+              <select id="home-launcher-target" name="target" class="launcher-dl-select">
+                <option value="windows-x86_64" selected>Windows 64-bit (x86_64)</option>
+                <option value="windows-x86">Windows 32-bit (x86)</option>
+              </select>
+            </div>
+            <p class="launcher-dl-note">Linux (amd64 / aarch64) and macOS (Apple Silicon) builds are coming soon to this selector.</p>
+            <div class="launcher-dl-widget" data-turnstile-slot data-sitekey="0x4AAAAAAGg_FUrOje8HquDS" data-action="launcher-download"></div>
+            <button type="submit" class="btn btn-primary" disabled>Download Launcher (0.5.0)</button>
+            <p class="launcher-dl-status" data-dl-status role="status" aria-live="polite"></p>
+          </form>
+          <p class="launcher-dl-foot">
+            Need dedicated server data only? <a href="./download.html">Open download portal</a> &middot; <a href="./install.html">Read install guide</a>
+          </p>
         </div>
       </div>
     </section>
@@ -238,6 +269,8 @@
   <div id="site-footer-mount"></div>
   <div class="toast" id="site-toast" role="status" aria-live="polite"></div>
 
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script type="module" src="./js/launcher-download.js"></script>
   <script type="module" src="./js/app.js"></script>
 </body>
 </html>

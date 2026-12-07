@@ -1,48 +1,53 @@
 # Release and server distribution
 
-This repository publishes r1xo release metadata and the public site. Source code lives in the project
-repositories; game-derived data never belongs in this repository.
+This repository publishes the public r1xo site (`r1xo.imaginary.network`) and Turnstile-gated Cloudflare Pages
+download endpoints. Source code lives in the project repositories; game-derived data never belongs in this repository.
 
 ## Artifact classes
 
 | Artifact | Where | Contains |
 |---|---|---|
-| `r1xo-client-<version>.zip` | GitHub Releases | launcher, mod DLLs, backend, overlay, skins |
-| `r1xo-client-<version>-symbols.zip` | GitHub Releases | release PDBs |
-| `r1xo-server-<version>.zip` | GitHub Releases | `codoMP_319.exe`, configs, scripts, clean `data/` |
-| `r1xo-server-<version>-symbols.zip` | GitHub Releases | debug symbol map |
+| `r1xo-launcher-<version>-<target>.zip` | Main webpage (Turnstile -> R2) & R2 `launcher/<version>/` | standalone native `r1xo` launcher (`windows-x86_64`, `windows-x86`, `linux-x86_64`, `linux-aarch64`, `macos-aarch64`) |
+| `r1xo-client-<version>.zip` | Cloudflare R2 `client/<version>/` (fetched by launcher) | client mod DLLs (`r1xo.dll`, `r1-iips.dll`, `r1-version.dll`), `backend/`, embedded `python/`, `mods/`, branding, docs (**no `r1xo.exe` launcher binary**) |
+| `r1xo-server-<version>.zip` | Cloudflare R2 `server/<version>/` (fetched by launcher) | `bin/codoMP_319.exe`, configs, scripts, clean `data/` |
 | `r1xo_c1_compat.zip` | private host link | 1.1.1.13-derived compatibility data, game-derived |
 | server data drop | private host link | zones, IWDs and tables for a ready-to-run server, game-derived |
 
-Every public release also carries `SHA256SUMS.txt` and `RELEASE_NOTES.md`, titled
-`vX.Y.Z (beta N)`. Both source repositories use the same tag.
+Every versioned R2 directory carries `SHA256SUMS.txt`. Source availability: `r1xo-client` is GPL-3.0 and
+`r1xo-server` is AGPL-3.0-or-later.
+
+## Cloudflare R2 Manifest (`channels/{release,beta}.json`, `schema: 2`)
+
+The launcher checks `https://releases.imaginary.network/channels/{release,beta}.json` on startup (overridable via
+`--manifest-url` / `R1XO_MANIFEST_URL`) to track **Launcher**, **Client**, and **Server** versions independently:
+
+```json
+{
+  "schema": 2,
+  "channel": "release",
+  "base_url": "https://releases.imaginary.network",
+  "compat": 1,
+  "default_master": "master.imaginary.network:20810",
+  "launcher": {
+    "version": "0.5.0",
+    "targets": {
+      "windows-x86_64": { "name": "r1xo-launcher-0.5.0-windows-x86_64.zip", "path": "launcher/0.5.0/r1xo-launcher-0.5.0-windows-x86_64.zip", "size": 0, "sha256": "..." },
+      "windows-x86": { "name": "r1xo-launcher-0.5.0-windows-x86.zip", "path": "launcher/0.5.0/r1xo-launcher-0.5.0-windows-x86.zip", "size": 0, "sha256": "..." }
+    }
+  },
+  "client": {
+    "version": "0.5.0",
+    "asset": { "name": "r1xo-client-0.5.0.zip", "path": "client/0.5.0/r1xo-client-0.5.0.zip", "size": 0, "sha256": "..." }
+  },
+  "server": {
+    "version": "0.5.0",
+    "asset": { "name": "r1xo-server-0.5.0.zip", "path": "server/0.5.0/r1xo-server-0.5.0.zip", "size": 0, "sha256": "..." }
+  }
+}
+```
 
 ## Server files
 
 `r1xo-server-<version>.zip` is the clean drop-in package. It excludes game executables, zones, keys, caches,
-profiles and logs. A host extracts it and points `host.cmd -GameDir` at a retail 3.19.26.22 installation.
-
-Hosts that do not want to build `data/` with `tools/import-data.ps1` use the private game-data drop. That
-archive is hosted off GitHub, is linked from the release notes, and is never attached to a public release.
-The `r1xo_c1_compat.zip` supplement is distributed the same way.
-
-Source availability: r1xo-client is GPL-3.0 and r1xo-server is AGPL-3.0-or-later. Publish the corresponding
-source before advertising binaries; for the server the source repository is the AGPL network source.
-
-## `latest.json`
-
-The distribution index is served from this repository:
-
-```json
-{
-  "version": "0.1.0",
-  "channel": "beta",
-  "tag": "v0.1.0",
-  "client": { "url": "...", "sha256": "...", "size": 0 },
-  "server": { "url": "...", "sha256": "...", "size": 0 },
-  "compat": { "url": "...", "sha256": "...", "size": 0 }
-}
-```
-
-Game-data links are intentionally not published in `latest.json`; release notes carry the private host link
-and every asset is verified by SHA-256.
+profiles and logs. A host extracts it and points `start-server.ps1 -GameDir` at a retail `3.19.26.22` installation.
+Game-data links are never published in R2 manifests; every R2 artifact is verified by SHA-256 before staging.

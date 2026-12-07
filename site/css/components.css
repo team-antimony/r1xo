@@ -1157,3 +1157,95 @@
   opacity: 1;
   transform: translateY(0);
 }
+
+/* ---- Launcher Download Card (Turnstile + R2) ---- */
+.launcher-dl-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+}
+
+.launcher-dl-lead {
+  margin: 0 0 1rem;
+  color: var(--text-body);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.launcher-dl-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.launcher-dl-row {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.launcher-dl-row label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.launcher-dl-select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg-well);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-strong);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+}
+
+.launcher-dl-select:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.launcher-dl-note,
+.launcher-dl-foot {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-dim);
+}
+
+.launcher-dl-foot {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.launcher-dl-foot a {
+  color: var(--blue-hi);
+}
+
+.launcher-dl-widget {
+  margin: 0.25rem 0;
+}
+
+.launcher-dl-status {
+  margin: 0;
+  min-height: 1.25em;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.launcher-dl-status.is-ok {
+  color: var(--emerald);
+}
+
+.launcher-dl-status.is-err {
+  color: var(--amber);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .toast {
+    transition: none;
+  }
+}

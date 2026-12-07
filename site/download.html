@@ -3,34 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>r1xo server data</title>
+<title>r1xo downloads</title>
 <style>
   :root { color-scheme: dark; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d0d11; color: #e8e8ea;
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 0; background: #0d0d11; color: #e8e8ea;
          font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { width: min(460px, calc(100% - 40px)); background: #111115; border: 1px solid #26262c; border-radius: 6px;
-         padding: 28px; }
-  h1 { margin: 0 0 10px; font-size: 22px; letter-spacing: .01em; }
-  p { margin: 0 0 18px; color: #a7a7b0; }
+  .stack { width: min(480px, calc(100% - 40px)); display: grid; gap: 18px; }
+  main, section.card { background: #111115; border: 1px solid #26262c; border-radius: 6px; padding: 28px; }
+  h1, h2 { margin: 0 0 10px; font-size: 22px; letter-spacing: .01em; }
+  p { margin: 0 0 16px; color: #a7a7b0; }
   a { color: #6ea8ff; }
-  .cf-turnstile { margin: 18px 0; }
-  button { width: 100%; padding: 11px 14px; border: 0; border-radius: 4px; background: #3b82f6; color: #fff;
+  label { display: block; margin-bottom: 6px; font-size: 13px; color: #c9d0da; font-weight: 600; }
+  select { width: 100%; padding: 10px 12px; border: 1px solid #26262c; border-radius: 4px; background: #0f1014;
+           color: #e8e8ea; font: inherit; margin-bottom: 12px; }
+  select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #2f80ff; outline-offset: 2px; }
+  .cf-turnstile, [data-turnstile-slot] { margin: 16px 0; }
+  button { width: 100%; padding: 11px 14px; border: 0; border-radius: 4px; background: #2f80ff; color: #fff;
            font: inherit; font-weight: 600; cursor: pointer; }
   button:disabled { opacity: .5; cursor: default; }
+  .launcher-dl-status { margin: 12px 0 0; font-size: 13px; min-height: 1.2em; color: #a7a7b0; }
+  .launcher-dl-status.is-ok { color: #34d399; }
+  .launcher-dl-status.is-err { color: #f59e0b; }
   small { display: block; margin-top: 14px; color: #777782; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Server data</h1>
-  <p>The dedicated server package is distributed separately because it contains game-derived data.
-     Complete the check below to continue to the host link.</p>
-  <form method="POST" action="/api/server-download">
-    <div class="cf-turnstile" data-sitekey="0x4AAAAAAGg_FUrOje8HquDS" data-action="server-download"></div>
-    <button type="submit">Continue to download</button>
-  </form>
-  <small>Private use only. Do not redistribute the archive. Verify its SHA-256 after download.</small>
-</main>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<div class="stack">
+  <section class="card" data-launcher-download>
+    <h1>r1xo Launcher</h1>
+    <p>Download the native r1xo launcher (v0.5.0). Client and dedicated server updates are downloaded and verified automatically inside the launcher.</p>
+    <form method="POST" action="/api/launcher-download">
+      <label for="dl-launcher-target">Platform</label>
+      <select id="dl-launcher-target" name="target">
+        <option value="windows-x86_64" selected>Windows 64-bit (x86_64)</option>
+        <option value="windows-x86">Windows 32-bit (x86)</option>
+      </select>
+      <div data-turnstile-slot data-sitekey="0x4AAAAAAGg_FUrOje8HquDS" data-action="launcher-download"></div>
+      <button type="submit" disabled>Download Launcher</button>
+      <p class="launcher-dl-status" data-dl-status role="status" aria-live="polite"></p>
+    </form>
+    <small>Linux (amd64 / aarch64) and macOS (Apple Silicon) builds coming soon. <a href="./index.html">Back to home</a></small>
+  </section>
+
+  <main>
+    <h2>Server data</h2>
+    <p>The dedicated server package is distributed separately because it contains game-derived data.
+       Complete the check below to continue to the host link.</p>
+    <form method="POST" action="/api/server-download">
+      <div data-turnstile-slot data-sitekey="0x4AAAAAAGg_FUrOje8HquDS" data-action="server-download"></div>
+      <button type="submit" disabled>Continue to download</button>
+    </form>
+    <small>Private use only. Do not redistribute the archive. Verify its SHA-256 after download.</small>
+  </main>
+</div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script type="module" src="./js/launcher-download.js"></script>
 </body>
 </html>

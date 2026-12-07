@@ -11,12 +11,11 @@ const DEFAULTS = {
   brand: "r1xo",
   brandUpper: "R1XO",
   gameTitle: "Call of Duty: Online",
-  version: "0.4.0",
-  channel: "Beta 5",
+  version: "0.5.0",
+  channel: "Release",
   compat: 1,
   targetBuilds: [
-    { id: "319", label: "3.19.26.22", tag: "Retail", gamename: "CoDOL319" },
-    { id: "qa", label: "3.3.3.3", tag: "QA", gamename: "CoDOLQA" }
+    { id: "319", label: "3.19.26.22", tag: "Retail (1649370)", gamename: "CoDOL319" }
   ],
   githubOrg: "team-antimony",
   clientRepo: "r1xo",
@@ -52,7 +51,7 @@ export const SITE_CONFIG = {
   clientRepo,
   urls: {
     clientRepo: `https://github.com/${org}/${clientRepo}`,
-    releases: `https://github.com/${org}/${clientRepo}/releases/latest`,
+    releases: "./#download",
     issues: `https://github.com/${org}/${clientRepo}/issues`,
     serverRepo: `https://github.com/${org}/${DEFAULTS.serverRepo}`,
     docFile: (relPath) =>

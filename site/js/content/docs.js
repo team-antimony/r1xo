@@ -1,63 +1,62 @@
 /**
- * Modular documentation reference data.
- *
- * Structure designed for both fast scanning (ADHD-friendly) and deep context:
- * - Every module starts with a concise summary + quick-glance takeaway strip.
- * - Tables stay short, grouped, and scannable (no 20-row walls).
- * - Deeper architectural explanations live in collapsible "Under the hood" drawers.
- * - Every command, flag, port, and INI key is verified against the codebase.
+ * Modular documentation reference data for r1xo 0.5.0.
  */
 
 export const DOC_MODULES = [
   {
     id: "launcher",
-    title: "Launcher & Profiles",
-    badge: "r1xo.exe",
+    title: "Launcher, Staging & Profiles",
+    badge: "r1xo 0.5.0",
     lead:
-      "One Win32 executable handles loopback setup, non-elevated IIPS, DLL staging, and multi-profile configs. Double-click for the settings window, or pass flags from a terminal.",
+      "Cross-platform native WebView launcher (tao + wry) with ProgramData staging, strict retail PE verification, independent R2 updates, and zero background console in GUI mode.",
     quick: [
+      { key: "C:\\ProgramData\\r1xo", label: "Windows staging root" },
       { key: "r1xo.ini", label: "Active profile config" },
       { key: "profiles\\", label: "Saved profile copies" },
-      { key: "--profile <name>", label: "Switch or clone profile" },
-      { key: "game_server_319=auto", label: "On-demand private match" }
+      { key: "--game-dir <path>", label: "CLI/env game override" }
     ],
     blocks: [
       {
-        heading: "CLI Flags",
+        heading: "CLI Flags & Environment Overrides",
         table: {
-          headers: ["Flag", "What it does"],
+          headers: ["Flag / Env Var", "What it does"],
           rows: [
-            ["<code>--gui</code> / <code>--cli</code>", "Force the Win32 settings window or headless terminal launch."],
-            ["<code>--profile &lt;name&gt;</code>", "Switch active profile (a new name starts as a copy of the current one)."],
-            ["<code>--list-profiles</code>", "Print profiles in <code>profiles\\</code> (<code>*</code> marks active) and exit."],
+            ["<code>--staging-dir</code> / <code>R1XO_STAGING_DIR</code>", "Override the staging root (explicit non-writable paths fail loudly)."],
+            ["<code>--game-dir</code> / <code>R1XO_GAME_DIR</code>", "Override the retail <code>3.19.26.22</code> directory (legacy <code>R1MOD_GAME_DIR</code> also read)."],
+            ["<code>--master</code> / <code>R1XO_MASTER</code>", "Override the UDP/HTTP master server address (legacy <code>R1_MASTER</code> also read)."],
+            ["<code>--manifest-url</code> / <code>R1XO_MANIFEST_URL</code>", "Override the Cloudflare R2 release manifest URL."],
+            ["<code>--no-auto-update</code> / <code>R1XO_NO_AUTO_UPDATE</code>", "Disable automatic updates for this launch."],
+            ["<code>--check-updates</code> / <code>--update-client</code> / <code>--update-server</code>", "Check or stage independent R2 releases headlessly."],
+            ["<code>--gui</code> / <code>--cli</code>", "Force the WebView window or headless CLI launch (attaches to parent console)."],
+            ["<code>--profile &lt;name&gt;</code> / <code>--list-profiles</code>", "Switch/clone active profile or list profiles in <code>profiles\\</code>."],
             ["<code>--set key=value</code>", "Set an <code>[r1xo]</code> key in the active profile (repeatable, saved)."],
-            ["<code>--skip-intro</code> / <code>--intro</code>", "Override <code>skip_intro=</code> for this launch."],
-            ["<code>--no-wait</code> / <code>--no-launch</code>", "Return right after injection, or apply <code>--profile</code>/<code>--set</code> and exit."]
+            ["<code>--wine</code> / <code>R1XO_WINE</code>", "Override Wine/Proton/CrossOver/Whisky executable on Linux/macOS."]
           ]
         }
       },
       {
-        heading: "Core r1xo.ini Settings",
+        heading: "Core r1xo.ini & Integrations",
         table: {
           headers: ["Key", "Default &amp; purpose"],
           rows: [
-            ["<code>name</code>", "<code>player</code> — display name (up to 31 bytes). Renaming keeps your stats and classes."],
-            ["<code>game_dir_319</code>", "Path to your 3.19.26.22 install folder (relative paths resolve from <code>r1xo.ini</code>)."],
-            ["<code>game_server_319</code>", "<code>auto</code> — starts a local server on demand for Custom Games (<code>custom_game_port=28971</code>, <code>custom_game_idle=300</code>s). Set <code>ip:port</code> for a fixed server."],
-            ["<code>zm_game_server_319</code>", "Optional separate <code>ip:port</code> for Zombies rooms (empty uses <code>game_server_319</code>)."],
-            ["<code>master</code>", "UDP server list master (<code>host:port</code>, default port <code>20810</code>)."],
-            ["<code>english</code> / <code>localization</code>", "<code>english=1</code> loads <code>r1_english_319.txt</code> / <code>custom_localization.txt</code>; <code>localization=</code> sets custom semicolon-separated files or folders."],
-            ["<code>ui_theme</code> / <code>ui_hide_unsupported</code>", "Menu theme <code>0..5</code> (CODO, ESport, SDP, Dystopic, Battle City, Space Station); hides buttons with no backend (<code>1</code>)."],
-            ["<code>max_packets</code>", "Keeps <code>cl_maxpackets</code> at <code>100</code> instead of stock <code>30</code> (<code>15..100</code>, or <code>0</code> for stock)."]
+            ["<code>player_name</code>", "<code>player</code> — display name (up to 31 bytes). Renaming keeps your stats and classes."],
+            ["<code>game_dir</code>", "Path to your clean retail <code>3.19.26.22</code> folder (picked on the Play screen or via <code>--game-dir</code>)."],
+            ["<code>game_server</code>", "<code>auto</code> — starts a local server on demand for Custom Games (<code>28971</code>). Set <code>ip:port</code> for a fixed server."],
+            ["<code>master</code>", "<code>master.imaginary.network:20810</code> — server list master."],
+            ["<code>ui_theme</code> / <code>ui_hide_unsupported</code>", "In-game menu theme <code>0..5</code>; hides buttons with no backend (<code>1</code>)."],
+            ["<code>client_disable_cef</code>", "<code>0</code> — set <code>1</code> to skip the retail client's embedded Chromium browser."],
+            ["<code>input_raw</code> / <code>input_gamepad</code>", "Raw mouse input (<code>1</code>) and native XInput/DualSense/DS4 controller support (<code>1</code>)."],
+            ["<code>steam</code> / <code>steam_app_id</code> / <code>steam_tcls</code>", "Steam integration (<code>auto</code>/<code>1</code>/<code>0</code>), App ID, and Friends panel unlock (<code>1</code>)."],
+            ["<code>discord</code> / <code>discord_invite</code>", "Discord Rich Presence (<code>0</code>) and party/Join invites (<code>1</code>) via the canonical r1xo Discord app."]
           ]
         }
       }
     ],
     context: {
-      title: "Technical details: profiles, account fields, and file naming",
-      body: `<p><strong>Profiles &amp; Identity:</strong> <code>r1xo.ini</code> is always the active profile because the DLL reads and saves to it directly. Switching profiles saves <code>r1xo.ini</code> into <code>profiles\\&lt;name&gt;.ini</code> and copies the target profile over it. Each profile carries its own <code>[launcher] account=</code> key (passed as <code>R1XO_ACCOUNT</code>), so changing your display name never resets your XUID or loadouts. Create a new launcher profile when you want a fresh player account.</p>
-      <p><strong>Internal Filenames:</strong> The shipped binaries are <code>r1xo.exe</code> and <code>r1xo.dll</code>. Configuration and runtime files use the <code>r1xo</code> prefix (<code>r1xo.ini</code>, <code>r1xo.log</code>, <code>R1XO_*</code> environment variables); the <code>r1_compat</code> wire field is unchanged.</p>
-      <p><strong>Load path:</strong> the launcher installs <code>r1-version.dll</code> as <code>&lt;game&gt;\\version.dll</code> (and <code>&lt;game&gt;\\IIPS\\version.dll</code>), which loads <code>r1-iips.dll</code> + <code>r1xo.dll</code> from the launcher folder before the packer's entry point. No process injection, no staged copies; <code>deploy</code> copies the files into the game folder only when you want a launcher that lives there.</p>`
+      title: "Technical details: staging, retail verification, and TOML themes",
+      body: `<p><strong>Staging Layout:</strong> Client and server releases stage into <code>&lt;staging&gt;\\client\\</code> and <code>&lt;staging&gt;\\server\\</code> (default <code>C:\\ProgramData\\r1xo</code> on Windows, with automatic fallback to <code>%LOCALAPPDATA%\\r1xo</code> only if ProgramData is non-writable). <code>launcher.json</code> stores update channel, auto-update toggles, and theme preferences; custom TOML theme packs live in <code>&lt;staging&gt;\\themes\\*.toml</code>.</p>
+      <p><strong>Retail Verification:</strong> <code>r1xo.exe</code> inspects executables via pure-Rust PE32 parsing (<code>pelite</code>) for build <code>1649370</code>, retail section/signature checks, and SHA-256 verification. Unpacked or modified executables are strictly rejected.</p>
+      <p><strong>Load path:</strong> On launch, <code>r1xo.exe</code> installs <code>r1-version.dll</code> as <code>&lt;game&gt;\\version.dll</code> (and <code>&lt;game&gt;\\IIPS\\version.dll</code>), which loads <code>r1-iips.dll</code> + <code>r1xo.dll</code> from <code>&lt;staging&gt;\\client\\</code> before the packer's entry point.</p>`
     }
   },
   {
@@ -99,16 +98,16 @@ export const DOC_MODULES = [
             ["<code>cx_card [0|1|send]</code>", "Sync your local rank, prestige, emblem, and title to the server so 3.19 killcams show your card."],
             ["<code>cx_playerdata [reset|list|restore n]</code>", "Manage offline classes and backups (last 20 auto-saved in <code>playerdata_backups\\</code>)."],
             ["<code>cx_loc [on|off|files|dump]</code>", "Toggle English/custom text live, list loaded text files, or dump missing 3.19 text entries to translate."],
-            ["<code>cx_inspect</code> / <code>cx_thirdperson</code>", "modern-style weapon inspect rules; third-person camera (cheats-gated on live servers)."]
+            ["<code>cx_inspect</code> / <code>cx_thirdperson</code>", "Weapon inspect animations; third-person camera (cheats-gated on live servers)."]
           ]
         }
       }
     ],
     context: {
       title: "Under the hood: console input pipe, stats, and localization precedence",
-      body: `<p><strong>External Console Pipe:</strong> Any complete line appended to <code>r1xo_in.txt</code> while the game runs is executed on the game thread (one line per frame), making scripted testing and tooling straightforward. Console history persists in <code>r1xo_history.txt</code>.</p>
-      <p><strong>Localization Order:</strong> With <code>english=1</code>, r1xo loads <code>r1_english_319.txt</code> (falling back to <code>r1_english.txt</code>), then layers <code>custom_localization.txt</code> on top so fixes or alternate languages override cleanly. Entries whose <code>&amp;&amp;1</code> format placeholders do not match the game's string are skipped automatically to prevent formatting crashes.</p>
-      <p><strong>Offline Stats &amp; Wallet:</strong> The 3.19 local backend starts you with every item in <code>mp/coMarketplaceItems.csv</code> unlocked plus 500,000 COD points and coins. Use <kbd>F7</kbd> (<code>cx_statspanel</code>) or <code>cx_stats</code> for non-destructive level/prestige/weapon XP adjustments.</p>`
+      body: `<p><strong>External Console Pipe:</strong> Any complete line appended to <code>r1xo_in.txt</code> while the game runs is executed on the game thread (one line per frame). Console history persists in <code>r1xo_history.txt</code>.</p>
+      <p><strong>Localization Order:</strong> With <code>text_english=1</code>, r1xo loads <code>r1_english_319.txt</code> (falling back to <code>r1_english.txt</code>), then layers <code>custom_localization.txt</code> on top. Entries whose <code>&amp;&amp;1</code> format placeholders do not match the game's string are skipped automatically to prevent formatting crashes.</p>
+      <p><strong>Offline Stats &amp; Wallet:</strong> The 3.19 local backend starts you with unlocked marketplace items plus 500,000 COD points and coins. Use <kbd>F7</kbd> (<code>cx_statspanel</code>) or <code>cx_stats</code> for non-destructive level/prestige/weapon XP adjustments.</p>`
     }
   },
   {
@@ -131,7 +130,7 @@ export const DOC_MODULES = [
           rows: [
             ["Build &amp; Weapon Check", "Servers on another build or with a mismatched composed-weapon index (<code>r1_wfirst</code>) are greyed out before join so you never hit error 181."],
             ["Favorites &amp; Recents", "Right-click any server in <kbd>F6</kbd> to favorite it. Stored in <code>r1xo_servers.txt</code> and queried directly even if unlisted on the master."],
-            ["Passwords", "Passworded servers prompt cleanly (not echoed or logged) or fall back to <code>join_password=</code> in <code>r1xo.ini</code>."],
+            ["Passwords", "Passworded servers prompt cleanly (not echoed or logged) or fall back to <code>net_join_password=</code> in <code>r1xo.ini</code>."],
             ["Host RCON Shortcuts", "<code>cx_god</code>, <code>cx_noclip</code>, <code>cx_ufo</code>, <code>cx_devmap</code>, and <code>cx_endgame</code> forward directly over RCON."]
           ]
         }
@@ -153,7 +152,7 @@ python3 -m local_auth.master \\
     ],
     context: {
       title: "Under the hood: match handoff, local ports, and r1_compat",
-      body: `<p><strong>Match Handoff:</strong> When you join a server, the local backend sends <code>getmatchkey [password]</code> to the game server, embeds the returned match token into the lobby's StartGame push, and hands the client off over standard <code>bdDTLS</code>. For Custom Games with <code>game_server_319=auto</code>, the backend launches a local server on <code>custom_game_port</code> (default <code>28971</code>) and shuts it down after <code>custom_game_idle</code> seconds empty.</p>
+      body: `<p><strong>Match Handoff:</strong> When you join a server, the local backend sends <code>getmatchkey [password]</code> to the game server, embeds the returned match token into the lobby's StartGame push, and hands the client off over standard <code>bdDTLS</code>. For Custom Games with <code>game_server=auto</code>, the backend launches a local server on port <code>28971</code> and shuts it down after <code>300</code> seconds empty.</p>
       <p><strong>Local Loopback Ports (3.19):</strong> Auth TLS <code>127.0.0.1:8443</code>, Lobby TCP <code>127.0.0.1:3075</code>, Address Discovery UDP <code>127.0.0.1:3074</code>, STUN/Content <code>127.0.0.1:8000</code>, Master UDP <code>127.0.0.1:20810</code>, Control TCP <code>127.0.0.1:20812</code>. Never port-forward the local backend.</p>
       <p><strong>Compatibility Contract:</strong> Client and server negotiate via <code>r1_compat</code> (currently <code>1</code>; run <code>cx_compat</code> in-game). Full wire field tables live in <code>docs/COMPATIBILITY.md</code>.</p>`
     }
@@ -231,7 +230,7 @@ python3 -m local_auth.master \\
         table: {
           headers: ["Dvar", "Effect"],
           rows: [
-            ["<code>bg_legacyTimings</code>", "Applies legacy reload, add-ammo, rechamber/bolt, raise/drop, ADS, sprint, and melee timings to all supported weapons (including skins and attachment builds)."],
+            ["<code>bg_legacyTimings</code>", "Applies legacy reload, add-ammo, rechamber/bolt, raise/drop, ADS, sprint, and melee timings to all supported weapons."],
             ["<code>bg_legacyDoubleTap</code>", "Switching back to the weapon being put away cancels the swap immediately."],
             ["<code>bg_legacyAnims</code>", "Rebolts bolt-actions at the bolt point (allowing reload cuts), restores below-the-hip quick raise/drop clips, and lets any offhand cancel melee."],
             ["<code>bg_weaponSwapStyle</code> / <code>bg_weaponAnimFix</code>", "Controls swap interpolation and viewmodel animation fixes."]
@@ -241,8 +240,7 @@ python3 -m local_auth.master \\
     ],
     context: {
       title: "Under the hood: prediction parity and weapon classification",
-      body: `<p>In the IW engine, the server is authoritative over <code>pmove</code> and <code>PM_Weapon</code> while the client predicts locally. Because servers push these switches as match variables (<code>s &lt;dvar&gt; "&lt;value&gt;"</code>) and reset them to stock defaults when you leave, vanilla lobbies stay vanilla and custom/trickshot servers stay rubberband-free.</p>
-      <p>With <code>bg_legacyTimings</code> or <code>bg_legacyAnims</code> enabled, quick-drop classification follows the legacy weapon class rules (for example, the TMP, G18, and PP2000 are SMGs rather than pistols, so a CheyTac &rarr; TMP swap goes over the shoulder).</p>`
+      body: `<p>In the IW engine, the server is authoritative over <code>pmove</code> and <code>PM_Weapon</code> while the client predicts locally. Because servers push these switches as match variables and reset them to stock defaults when you leave, vanilla lobbies stay vanilla and custom/trickshot servers stay rubberband-free.</p>`
     }
   },
   {
@@ -263,11 +261,11 @@ python3 -m local_auth.master \\
         table: {
           headers: ["Command", "Usage"],
           rows: [
-            ["<code>cx_mod &lt;name&gt;</code>", "Load a mod from <code>mods\\&lt;name&gt;</code> over RCON (checks server visibility before restarting). A <code>mod.ff</code> in the mod folder auto-loads via <code>DB_ZONE_MOD</code> while the client mod is active."],
+            ["<code>cx_mod &lt;name&gt;</code>", "Load a mod from <code>mods\\&lt;name&gt;</code> over RCON. A <code>mod.ff</code> in the mod folder auto-loads via <code>DB_ZONE_MOD</code> while the client mod is active."],
             ["<code>cx_mod add|remove &lt;name&gt;</code>", "Layer multiple mods on servers supporting <code>codol_scriptMods</code> (<code>cx_mod off</code> clears)."],
             ["<code>cx_clientmod [name|off]</code>", "Load or unload a client-side asset mod (runs <code>client_off.cfg</code> on unload)."],
             ["<code>cx_usermaps [rescan]</code>", "List or re-index custom maps in <code>usermaps\\&lt;map&gt;\\*.ff</code> without restarting."],
-            ["<code>cx_fastdl [status|cancel|test]</code>", "Check or cancel an active HTTP FastDL download (<code>r1_allowDownload 0|1</code>); <code>test &lt;url&gt; &lt;mod|usermap&gt; &lt;name&gt;</code> does a manual sync."],
+            ["<code>cx_fastdl [status|cancel|test]</code>", "Check or cancel an active HTTP FastDL download (<code>r1_allowDownload 0|1</code>)."]
           ]
         }
       },
@@ -279,13 +277,13 @@ python3 -m local_auth.master \\
 requires=r1dbg
 uses=codol319`
         },
-        note: "<strong>GSC compiler note:</strong> CoD Online's GSC dialect has no ternary (<code>?:</code>) operator — use explicit <code>if</code>/<code>else</code> blocks. Compile-check mods on a spare server before deploying live."
+        note: "<strong>GSC compiler note:</strong> CoD Online's GSC dialect has no ternary (<code>?:</code>) operator — use explicit <code>if</code>/<code>else</code> blocks."
       }
     ],
     context: {
       title: "Under the hood: unsigned usermaps and FastDL safety",
-      body: `<p><strong>Usermaps:</strong> Place ported maps in <code>usermaps\\&lt;folder&gt;\\*.ff</code> (or set <code>usermaps_dir=</code> in <code>r1xo.ini</code>). r1xo indexes them by zone name regardless of which client mod is active and allows unsigned fastfiles (<code>IWffu100</code>) by default (set <code>unsigned_zones=0</code> to re-enable signature enforcement).</p>
-      <p><strong>FastDL Preflight:</strong> When joining a server advertising custom content with <code>r1_allowDownload 1</code>, r1xo runs an asynchronous HTTP sync before entering the match. Every file is path-traversal checked, capped by per-file (512 MB) and package (2 GB) limits, verified against its manifest SHA-256 hash, and checked for valid fastfile headers.</p>`
+      body: `<p><strong>Usermaps:</strong> Place ported maps in <code>usermaps\\&lt;folder&gt;\\*.ff</code> (or set <code>mod_usermaps_dir=</code> in <code>r1xo.ini</code>). r1xo indexes them by zone name and allows unsigned fastfiles (<code>IWffu100</code>) by default.</p>
+      <p><strong>FastDL Preflight:</strong> When joining a server advertising custom content with <code>r1_allowDownload 1</code>, r1xo runs an asynchronous HTTP sync with path-traversal checks and SHA-256 verification before entering the match.</p>`
     }
   },
   {
@@ -298,7 +296,7 @@ uses=codol319`
       { key: "cx_rawinput", label: "Stutter-free raw mouse" },
       { key: "cx_gpad", label: "XInput + DualSense / DS4" },
       { key: "r1_drawFps 4", label: "Legacy verbose FPS" },
-      { key: "r1xo.log", label: "Primary client log" }
+      { key: "logs\\", label: "Launcher & backend logs" }
     ],
     blocks: [
       {
@@ -307,8 +305,8 @@ uses=codol319`
           headers: ["Command / Dvar", "Behavior"],
           rows: [
             ["<code>cx_rawinput</code>", "Reads raw mouse messages before the game's message loop lock to eliminate high-polling-rate lag."],
-            ["<code>cx_gpad [0|1]</code>", "Native XInput + USB/Bluetooth DualSense, DualSense Edge, and DualShock 4 support — no DS4Windows required."],
-            ["<code>cx_gpadset &lt;opt&gt; &lt;val&gt;</code>", "Tune <code>deadzone</code>, <code>curve</code>, hip/ADS sensitivity, button prompts (Xbox/PS), and synthesized <code>rumble 0..1</code>."],
+            ["<code>cx_gpad [0|1]</code>", "Native XInput + USB/Bluetooth DualSense, DualSense Edge, and DualShock 4 support."],
+            ["<code>cx_gpadset &lt;opt&gt; &lt;val&gt;</code>", "Tune <code>deadzone</code>, <code>curve</code>, hip/ADS sensitivity, button prompts, and synthesized <code>rumble 0..1</code>."],
             ["<code>cx_gpadbind</code>", "Rebind controller buttons; inspect live sticks/triggers in DevGui (<kbd>F8</kbd> &rarr; Controller tab)."]
           ]
         }
@@ -318,11 +316,11 @@ uses=codol319`
         table: {
           headers: ["Dvar / Panel", "Behavior &amp; gating"],
           rows: [
-            ["<code>r1_drawFps 1..4</code> / <code>r1_drawCompass</code>", "FPS/frametime counter (mode <code>4</code> = legacy min/max/hitch readout) and directional compass. Always available."],
+            ["<code>r1_drawFps 1..4</code> / <code>r1_drawCompass</code>", "FPS/frametime counter and directional compass. Always available."],
             ["<code>r1_drawCgaz</code> / <code>cx_cgaz</code>", "Quake-style CGaz strafe bar + speed delta. <strong>Requires <code>sv_cheats 1</code></strong>."],
-            ["<code>r1_drawCollision</code> / <code>cx_collision</code>", "Translucent clip-brush overlay (filter by material, contents, or index). <strong>Requires <code>sv_cheats 1</code></strong>."],
+            ["<code>r1_drawCollision</code> / <code>cx_collision</code>", "Translucent clip-brush overlay. <strong>Requires <code>sv_cheats 1</code></strong>."],
             ["<code>r1_drawPath</code> / <code>cx_path</code>", "Speed-colored movement trail. <strong>Requires <code>sv_cheats 1</code></strong>."],
-            ["DevGui (<kbd>F8</kbd>, <code>cx_devgui</code>)", "~80 renderer dvars (lighting, film tweaks, fog, sun direction/color, day cycle), collision inspector, and controller tester. Renderer tweaks require <code>sv_cheats 1</code> in matches."]
+            ["DevGui (<kbd>F8</kbd>, <code>cx_devgui</code>)", "~80 renderer dvars, collision inspector, and controller tester. Renderer tweaks require <code>sv_cheats 1</code> in matches."]
           ]
         }
       },
@@ -331,17 +329,17 @@ uses=codol319`
         table: {
           headers: ["Symptom / File", "Where to check"],
           rows: [
-            ["<code>r1xo.log</code> / <code>backend.log</code>", "Next to <code>r1xo.exe</code>. First place to check for hook mismatches, port conflicts, or TLS errors."],
-            ["<code>r1-iips.log</code>", "Inside <code>game_dir_319</code>. Logs non-elevated IIPS shimming; close any leftover elevated <code>IIPSHostApp.exe</code> if IIPS fails to init."],
-            ["<code>LIVE_DISCONNECTED</code> (~20s after login)", "Something else is holding UDP port <code>3074</code> (address discovery) or the local backend stopped. Check <code>backend.log</code>."],
-            ["Crash or render isolation", "Set <code>overlay319=0</code> in <code>r1xo.ini</code> to test without DX9 frame hooks; fatal crashes write minidumps automatically."]
+            ["<code>C:\\ProgramData\\r1xo\\logs\\backend.log</code>", "Launcher &amp; local backend logs (also streamed live into the launcher's Log drawer)."],
+            ["<code>r1-iips.log</code>", "Inside your retail game folder. Logs non-elevated IIPS shimming."],
+            ["<code>LIVE_DISCONNECTED</code> (~20s after login)", "Something else is holding UDP port <code>3074</code> (address discovery) or the local backend stopped."],
+            ["Crash or render isolation", "Set <code>client_overlay=0</code> in <code>r1xo.ini</code> to test without DX9 frame hooks."]
           ]
         }
       }
     ],
     context: {
       title: "Under the hood: cheats gating and fair play",
-      body: `<p>Every diagnostic overlay that grants a gameplay advantage — CGaz strafe bars, clip-brush x-ray, path trails, third-person, and DevGui renderer/fog overrides — checks <code>sv_cheats</code> every frame and automatically restores modified dvars when you leave a cheats-enabled match or when cheats turn off.</p>`
+      body: `<p>Every diagnostic overlay that grants a gameplay advantage — CGaz strafe bars, clip-brush x-ray, path trails, third-person, and DevGui renderer/fog overrides — checks <code>sv_cheats</code> every frame and automatically restores modified dvars when you leave a cheats-enabled match.</p>`
     }
   }
 ];
