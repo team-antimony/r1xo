@@ -34,16 +34,7 @@
 
     <section class="section">
       <div class="container-narrow launcher-dl-stack" data-download-hub>
-        <div class="launcher-dl-card">
-          <div class="launcher-dl-head">
-            <h2>Verification</h2>
-          </div>
-          <p class="launcher-dl-note">
-            Complete the check once to unlock both the launcher and dedicated server downloads below.
-          </p>
-          <div class="launcher-dl-widget" data-turnstile-slot data-sitekey="0x4AAAAAAGg_FUrOje8HquDS" data-action="download"></div>
-          <p class="launcher-dl-status" data-dl-status role="status" aria-live="polite"></p>
-        </div>
+        <div class="launcher-dl-turnstile-hidden" data-turnstile-slot data-sitekey="0x4AAAAAAGg_FUrOje8HquDS" data-action="download" aria-hidden="true"></div>
 
         <div class="launcher-dl-card">
           <div class="launcher-dl-head">
@@ -62,6 +53,7 @@
               </select>
             </div>
             <button type="submit" class="btn btn-primary" data-dl-btn disabled>Download Launcher</button>
+            <p class="launcher-dl-status" data-dl-status role="status" aria-live="polite"></p>
           </form>
           <p class="launcher-dl-note">
             Linux (<code>amd64</code> / <code>aarch64</code>) and macOS (<code>aarch64</code>) builds coming soon.
