@@ -17,7 +17,7 @@ export const FAQ_ITEMS = [
   {
     id: "linux",
     q: "Does r1xo work on Linux or Steam Deck?",
-    a: "Yes. r1xo runs through Proton, Lutris, or Wine. The <a href=\"./install.html\">Install Guide</a> covers the Linux setup."
+    a: "Yes. The client runs through Proton, Lutris, or Wine, and the dedicated server (<code>r1xo-server</code>) is also confirmed to work under Wine. The <a href=\"./install.html\">Install Guide</a> covers the Linux setup."
   },
   {
     id: "antivirus",
@@ -28,5 +28,10 @@ export const FAQ_ITEMS = [
     id: "hosting",
     q: "Can I host my own matches or a dedicated server?",
     a: "Yes. Starting a Custom Game room in-game can automatically spin up a local match server, or you can run a public dedicated server and list it for other players. See <a href=\"./docs.html#servers\">Servers &amp; Hosting</a> in the documentation."
+  },
+  {
+    id: "social",
+    q: "Does r1xo support Discord Rich Presence or Steam?",
+    a: "Yes. Discord Rich Presence works out of the box over local IPC (localized map names and live 3.19 match player counts; Discord invites and direct joins are wired up but currently untested). Optional Steamworks integration (<code>steam=auto</code>) is also supported in the local backend for Steam friends, presence, and lobby joins when you supply your own Steamworks SDK. See <a href=\"./docs.html#social\">Discord &amp; Steam Integration</a>."
   }
 ];

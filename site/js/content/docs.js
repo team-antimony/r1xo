@@ -159,6 +159,47 @@ python3 -m local_auth.master \\
     }
   },
   {
+    id: "social",
+    title: "Discord & Steam Integration",
+    badge: "Presence + Friends",
+    lead:
+      "Built-in Discord Rich Presence over local IPC (no SDK) and an optional Steamworks backend adapter for Steam friends, rich presence, and lobby joins.",
+    quick: [
+      { key: "Discord IPC", label: "Localized maps + player counts" },
+      { key: "discord_invite=0", label: "Disable Discord join secrets" },
+      { key: "steam=auto", label: "Optional Steamworks adapter" },
+      { key: "steam_tcls=1", label: "In-game Friends panel gate" }
+    ],
+    blocks: [
+      {
+        heading: "Discord Rich Presence",
+        table: {
+          headers: ["Feature", "Current behavior &amp; status"],
+          rows: [
+            ["Status &amp; Map Names", "Connects over Discord's local IPC pipe (no SDK shipped). Displays the current mode, localized map title from <code>mp/coMapList.csv</code>, and live 3.19 match player counts."],
+            ["Invites &amp; Direct Joins", "Publishes <code>party</code> and <code>secrets.join</code> (<code>r1xo:&lt;host&gt;:&lt;port&gt;</code>) and routes <code>ACTIVITY_JOIN</code> / <code>ACTIVITY_JOIN_REQUEST</code> through <code>match_join()</code>. <strong>Currently untested live</strong>; set <code>discord_invite=0</code> in <code>r1xo.ini</code> to turn it off."]
+          ]
+        }
+      },
+      {
+        heading: "Optional Steam API Adapter",
+        table: {
+          headers: ["Setting / Behavior", "How it works"],
+          rows: [
+            ["<code>steam=auto</code>", "Enables the backend Steamworks adapter when a user-supplied 64-bit Steamworks SDK and app ID are present. No Valve binary ships, and neither <code>r1xo.dll</code> nor the game loads Steam."],
+            ["Identity &amp; Presence", "Reads SteamID64 and persona (mapped read-only to the local profile), publishes change-only rich presence and a friends-only lobby, and clears presence cleanly on disconnect."],
+            ["Friends &amp; Lobby Joins", "With <code>steam_tcls=1</code> (default), merges Steam friends into the in-game Friends panel, turns invites into <code>InviteUserToLobby</code>, and routes validated <code>GameLobbyJoinRequested</code> events through the normal join path."]
+          ]
+        }
+      }
+    ],
+    context: {
+      title: "Under the hood: zero-SDK Discord IPC and isolated Steam loading",
+      body: `<p><strong>Discord:</strong> <code>discord.c</code> talks directly to Discord's local named pipe on a background thread and uses lookup-only asset queries so it never allocates default assets off the main thread. Join secrets and Discord snowflake user IDs are validated before routing.</p>
+      <p><strong>Steam:</strong> The Steamworks DLL is loaded exclusively inside the 64-bit Python local backend (<code>backend/local_auth/steam/</code>), keeping the 32-bit game process completely isolated. Without a configured SDK, Steam stays off with no behavioral change.</p>`
+    }
+  },
+  {
     id: "mechanics",
     title: "Movement & Legacy Mechanics",
     badge: "Server-Authoritative",

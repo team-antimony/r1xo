@@ -65,7 +65,7 @@ devmap mp_seatown war`
     label: "Dedicated Server",
     badge: "Server",
     summary:
-      "Host your own server for the supported 3.19.26.22 game. Point it at your game install; no Python or build tools required.",
+      "Host your own server for the supported 3.19.26.22 game on Windows or Linux (confirmed working under Wine). Point it at your game install; no Python or build tools required.",
     callout: {
       tone: "blue",
       title: "Server files and setup",
@@ -108,7 +108,7 @@ host.cmd -DryRun                      :: print the command line only`
     ],
     context: {
       title: "Technical details: server archive contents",
-      body: `<p><code>r1xo-server.zip</code> expands to <code>host.cmd</code>, <code>stop.cmd</code>, <code>README.md</code>, <code>EXCEPTIONS.md</code> and a <code>server\\</code> tree: <code>bin\\codoMP_319.exe</code>, <code>config\\</code>, <code>scripts\\</code>, and <code>data\\</code> (tables, zones, and the per-mode home the server writes). No Python and no 1.1.1.13 install are needed: the zones it needs are extracted from a stock IIPS install into <code>server\\data\\cache\\zones\\</code> on demand.</p>
+      body: `<p><code>r1xo-server.zip</code> expands to <code>host.cmd</code>, <code>stop.cmd</code>, <code>host.sh</code>, <code>stop.sh</code>, <code>README.md</code>, <code>EXCEPTIONS.md</code> and a <code>server\\</code> tree: <code>bin\\codoMP_319.exe</code>, <code>config\\</code>, <code>scripts\\</code>, and <code>data\\</code> (tables, zones, and the per-mode home the server writes). No Python and no 1.1.1.13 install are needed: the zones it needs are extracted from a stock IIPS install into <code>server\\data\\cache\\zones\\</code> on demand. The dedicated server is also confirmed to run cleanly under Wine on Linux.</p>
       <p>Ports: <code>28962</code> multiplayer, <code>28966</code> zombies, <code>28970</code> private; master heartbeat UDP <code>20810</code>. The master lists a server only after it answers a <code>getinfo</code> challenge from the same address.</p>
       <p>The archive is a private archival build and ships game-derived data. It is not part of the GPL-3.0 source release, and redistributing it is not covered by this repository's license. The server itself is built from a separate source tree that is not public yet.</p>`
     }
@@ -154,7 +154,7 @@ backend_start=0`
     ],
     context: {
       title: "Technical details: Wine / Proton behavior",
-      body: `<p>The launcher detects Wine via <code>ntdll!wine_get_version</code> and logs the version at startup. Because the launcher GUI uses standard <code>user32</code> / <code>comctl32</code> / <code>comdlg32</code> controls and <code>r1-iips.dll</code> removes elevation requirements, both the launcher and game start cleanly without Wine administrator workarounds.</p>`
+      body: `<p>The launcher detects Wine via <code>ntdll!wine_get_version</code> and logs the version at startup. Because the launcher GUI uses standard <code>user32</code> / <code>comctl32</code> / <code>comdlg32</code> controls and <code>r1-iips.dll</code> removes elevation requirements, both the launcher and game start cleanly without Wine administrator workarounds. The <code>r1xo-server</code> dedicated server (<code>codoMP_319.exe</code>) is also confirmed to run under Wine.</p>`
     }
   },
   {
