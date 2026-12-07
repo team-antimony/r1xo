@@ -93,6 +93,7 @@ a:hover {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
+label:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
@@ -131,15 +132,18 @@ kbd {
 pre {
   margin: 0;
   overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.55;
 }
 
 pre code {
+  display: block;
   padding: 0;
   border: none;
   background: transparent;
   color: #dce5f2;
-  font-size: 0.85rem;
-  line-height: 1.55;
+  font-size: inherit;
+  line-height: inherit;
   word-break: normal;
 }
 
@@ -148,7 +152,7 @@ ul, ol {
   padding-left: 1.25rem;
 }
 
-li + li {
+:where(ul, ol):not([class]) > li + li {
   margin-top: 0.4rem;
 }
 
@@ -165,7 +169,7 @@ img, svg {
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -175,7 +179,7 @@ img, svg {
 }
 
 .wordmark {
-  font-family: var(--font-wordmark);
+  font-family: var(--font-display);
   font-weight: 900;
   letter-spacing: 0.04em;
   color: #ffffff;

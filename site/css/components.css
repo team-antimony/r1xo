@@ -220,12 +220,17 @@
 
 /* ---- Callouts (Subpages) ---- */
 .callout {
-  padding: 1rem 1.15rem;
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
   background: var(--bg-well);
   border: 1px solid var(--border);
   border-left: 3px solid var(--blue);
   border-radius: var(--radius-xs);
   font-size: 0.91rem;
+}
+
+.callout:last-child {
+  margin-bottom: 0;
 }
 
 .callout-amber {
@@ -332,9 +337,9 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding-bottom: 1.1rem;
-  margin-bottom: 1.35rem;
+  gap: var(--space-3) var(--space-6);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
   border-bottom: 1px solid var(--border);
 }
 
@@ -348,13 +353,13 @@
   list-style: none;
   padding: 0;
   display: grid;
-  gap: 1.25rem;
+  gap: var(--space-6);
 }
 
 .step-item {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
-  gap: 1rem;
+  gap: var(--space-4);
   align-items: start;
 }
 
@@ -381,13 +386,13 @@
   font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 600;
-  margin-bottom: 0.35rem;
+  margin-bottom: var(--space-1);
 }
 
 .step-body p {
   font-size: 0.92rem;
   color: var(--text-body);
-  margin-bottom: 0.65rem;
+  margin-bottom: var(--space-2);
 }
 
 /* ---- Code Blocks with Copy ---- */
@@ -395,7 +400,7 @@
   position: relative;
   min-width: 0;
   max-width: 100%;
-  margin: 0.65rem 0 0.25rem;
+  margin: var(--space-3) 0 0;
   background: var(--bg-well);
   border: 1px solid var(--border);
   border-left: 2px solid var(--blue);
@@ -444,7 +449,7 @@
 .code-block pre {
   min-width: 0;
   max-width: 100%;
-  padding: 0.85rem 1rem;
+  padding: var(--space-3) var(--space-4);
   overflow-x: auto;
 }
 
@@ -469,8 +474,9 @@
   color: var(--text-muted);
 }
 
-.search-input:focus {
+.search-input:focus-visible {
   border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue-glow-strong);
   outline: none;
 }
 
