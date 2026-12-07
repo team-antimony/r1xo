@@ -5,80 +5,67 @@
 export const INSTALL_TABS = [
   {
     id: "windows-319",
-    label: "Windows (3.19 Retail)",
+    label: "Windows (Play)",
     badge: "Recommended",
     summary:
-      "For the clean retail Call of Duty: Online 3.19.26.22 client (build 1649370). Runs the stock retail binary directly — unpacked or modified executables are rejected.",
+      "For Call of Duty: Online 3.19.26.22 (build 1649370). Runs the stock retail client directly.",
     callout: {
       tone: "amber",
       title: "Before You Start",
-      body: "Place your own clean retail 3.19.26.22 install in a short ASCII path outside Program Files (for example <code>C:\\Games\\codol</code>). The <code>0.5.0</code> launcher manages client, server, and embedded Python backend files automatically in <code>C:\\ProgramData\\r1xo</code>."
+      body: "Place your clean retail <code>3.19.26.22</code> game folder outside Program Files (for example <code>C:\\Games\\codol</code>)."
     },
     steps: [
       {
-        title: "Download the r1xo launcher",
-        body: "Download the launcher from the <a href=\"./download.html\">r1xo Download page</a> and extract <code>r1xo.exe</code> anywhere you like (e.g. <code>C:\\Games\\r1xo\\</code>). You do not need to hunt GitHub Releases for client zips — the launcher manages Client and Server updates for you."
+        title: "Download and run r1xo.exe",
+        body: "Download the Windows launcher from the <a href=\"./download.html\">Download page</a> and run <code>r1xo.exe</code>."
       },
       {
-        title: "Launch r1xo.exe and download the client mod",
-        body: "Double-click <code>r1xo.exe</code> (opens the launcher with zero background console window). On startup, r1xo checks <code>https://releases.imaginary.network</code> for updates. Open the <strong>Releases</strong> tab and click <strong>Download</strong> on <strong>r1xo Client</strong> to stage the mod DLLs and local backend into <code>C:\\ProgramData\\r1xo\\client\\</code> (verified by SHA-256)."
+        title: "Download the Client",
+        body: "Open the <strong>Releases</strong> tab and click <strong>Download</strong> on <strong>r1xo Client</strong>."
       },
       {
-        title: "Select your retail 3.19.26.22 Game Directory",
-        body: "On the <strong>Play</strong> tab, click <strong>Browse…</strong> next to <strong>Game Directory</strong> and select your retail <code>3.19.26.22</code> folder (containing <code>codoMP_client_shipRetail.exe</code>). r1xo automatically inspects the PE build number (<code>1649370</code>), structure, and SHA-256 hash — unpacked or modified executables are strictly rejected."
+        title: "Select your Game Directory",
+        body: "On the <strong>Play</strong> tab, click <strong>Browse…</strong> and select your retail <code>3.19.26.22</code> folder. Unpacked or modified executables are rejected."
       },
       {
-        title: "Configure optional settings and Play",
-        body: "Set your player name, video options, and optional Steam/Discord toggles in <strong>Settings</strong>, then click <strong>PLAY CLIENT</strong>. Open the server browser with <kbd>F6</kbd>, the console with <kbd>`</kbd>, or start a Custom Game room in-game.",
+        title: "Play",
+        body: "Set your player name and video options, then click <strong>PLAY CLIENT</strong>. Press <kbd>F6</kbd> for the server browser or <kbd>`</kbd> for the console.",
         code: {
           label: "In-Game Console",
           content: `connect <ip>[:port] [password]
-# or start a local cheats-enabled match:
 devmap mp_seatown war`
         }
       }
-    ]
+    ],
+    context: {
+      title: "Advanced options & staging path",
+      body: `<p>Client and server files stage in <code>C:\\ProgramData\\r1xo</code>. For CLI/env overrides (<code>--staging-dir</code>, <code>--game-dir</code>) and <code>r1xo.ini</code> keys, see <a href="./docs.html">Documentation</a>.</p>`
+    }
   },
   {
     id: "dedicated-server",
     label: "Dedicated Server",
     badge: "Server",
     summary:
-      "Host your own dedicated server for 3.19.26.22 on Windows or Linux (under Wine). Stage directly from the launcher's Releases tab or run standalone.",
-    callout: {
-      tone: "blue",
-      title: "Server files and setup",
-      body: "The dedicated server binary and scripts are staged via the launcher's <strong>Releases</strong> tab (server release archives are not distributed on GitHub; <a href=\"https://github.com/team-antimony/r1xo-server\" target=\"_blank\" rel=\"noopener\">r1xo-server &#8599;</a> is source-only). Game-derived server data is available separately on the <a href=\"./download.html\">download page</a>."
-    },
+      "Host your own 3.19.26.22 server.",
     steps: [
       {
-        title: "Stage the server from the launcher",
-        body: "In <code>r1xo.exe</code> &rarr; <strong>Releases</strong>, click <strong>Download</strong> on <strong>r1xo Dedicated Server</strong> to stage it into <code>C:\\ProgramData\\r1xo\\server\\</code>."
-      },
-      {
-        title: "Point it at your 3.19 install (first run)",
-        body: "Run <code>start-server.ps1</code> (or <code>START-PRIVATE.cmd</code>) with your retail 3.19 game folder; or click <strong>HOST SERVER</strong> directly from the launcher's <strong>Play</strong> tab once staged.",
-        code: {
-          label: "PowerShell",
-          content: `.\\start-server.ps1 -GameDir "C:\\Games\\codol"`
-        }
+        title: "Stage the Server",
+        body: "In <code>r1xo.exe</code> &rarr; <strong>Releases</strong>, click <strong>Download</strong> on <strong>r1xo Dedicated Server</strong>. Game-derived server data is on the <a href=\"./download.html\">Download page</a>."
       },
       {
         title: "Start hosting",
-        body: "Defaults: multiplayer, <code>war</code> on <code>mp_nuked</code>, UDP <code>28962</code>, listed on the default master (<code>master.imaginary.network:20810</code>).",
+        body: "Click <strong>HOST SERVER</strong> on the <strong>Play</strong> tab, or run <code>start-server.ps1</code> directly:",
         code: {
           label: "PowerShell",
-          content: `.\\start-server.ps1                             # multiplayer, UDP 28962
-.\\start-server.ps1 -Map mp_raid -Gametype dm  # pick the map and mode
-.\\start-server.ps1 -Mode zm                    # zombies, UDP 28966
-.\\start-server.ps1 -Mode private               # private match with cheats, UDP 28970
-.\\start-server.ps1 -BindIp 0.0.0.0 -NoMaster   # all interfaces, not listed
-.\\start-server.ps1 -DryRun                     # print the command line only`
+          content: `.\\start-server.ps1 -GameDir "C:\\Games\\codol"
+.\\start-server.ps1 -Map mp_raid -Gametype dm
+.\\start-server.ps1 -Mode zm`
         }
       },
       {
-        title: "Join from a client",
-        body: "The server shows up in the in-game server browser (<kbd>F6</kbd>) through the master; join directly with <code>connect &lt;ip&gt;:28962</code> (or <code>cx_match</code>)."
+        title: "Join",
+        body: "Listed servers appear in <kbd>F6</kbd> (UDP <code>28962</code> multiplayer, <code>28966</code> zombies, <code>28970</code> private), or join directly with <code>connect &lt;ip&gt;:28962</code>."
       }
     ]
   },
@@ -87,29 +74,22 @@ devmap mp_seatown war`
     label: "Linux & macOS",
     badge: "Cross-Platform",
     summary:
-      "Native Linux (x86_64 / aarch64) and macOS (Apple Silicon) launcher builds using Wine/Proton/CrossOver/Whisky with WINEDLLOVERRIDES=\"version=n,b\".",
-    callout: {
-      tone: "blue",
-      title: "Staging & Wine Behavior",
-      body: "On Linux, the launcher stages into <code>/var/lib/r1xo</code> (if pre-existing and writable) or <code>~/.local/share/r1xo</code>. On macOS, it uses <code>/Library/Application Support/r1xo</code> (if writable) or <code>~/Library/Application Support/r1xo</code>. When spawning the 32-bit Windows game, it automatically injects <code>WINEDLLOVERRIDES=\"version=n,b\"</code>."
-    },
+      "Runs via Wine, Proton, CrossOver, or Whisky with automatic WINEDLLOVERRIDES=\"version=n,b\".",
     steps: [
       {
-        title: "Download or build the native launcher",
-        body: "Grab the Linux or macOS launcher package from the <a href=\"./download.html\">r1xo Download page</a> (when published for your target), or build from <code>launcher/</code> with <code>cargo build --release</code>."
+        title: "Get the launcher",
+        body: "Download the Linux or macOS build from the <a href=\"./download.html\">Download page</a> (when published) or build <code>launcher/</code> with <code>cargo build --release</code>."
       },
       {
-        title: "Select your retail 3.19 folder and stage Client",
-        body: "Open the launcher, download <strong>r1xo Client</strong> in <strong>Releases</strong>, and pick your retail <code>3.19.26.22</code> directory on the <strong>Play</strong> tab (or pass <code>--game-dir</code> / <code>R1XO_GAME_DIR</code>)."
+        title: "Stage Client & pick Game Directory",
+        body: "Download <strong>r1xo Client</strong> in <strong>Releases</strong> and select your retail <code>3.19.26.22</code> folder on <strong>Play</strong>."
       },
       {
-        title: "Override Wine / Prefix if needed",
-        body: "The launcher auto-detects Wine, Proton, CrossOver, Whisky, or GPTK. Override them explicitly via CLI or environment variables:",
+        title: "Override Wine (optional)",
+        body: "The launcher auto-detects Wine, Proton, CrossOver, Whisky, and GPTK. Override via CLI or environment:",
         code: {
           label: "bash",
-          content: `r1xo --game-dir ~/Games/codol --wine /usr/bin/wine
-# or via environment variables:
-R1XO_GAME_DIR=~/Games/codol WINEPREFIX=~/.wine-codol r1xo`
+          content: `r1xo --game-dir ~/Games/codol --wine /usr/bin/wine`
         }
       }
     ]
@@ -119,38 +99,32 @@ R1XO_GAME_DIR=~/Games/codol WINEPREFIX=~/.wine-codol r1xo`
     label: "Build from Source",
     badge: "Developer",
     summary:
-      "Build the native Rust launcher (x86_64 / i686 / Linux / macOS) and the 32-bit MSVC client mod DLLs.",
+      "Build the Rust launcher and 32-bit MSVC client mod DLLs.",
     steps: [
       {
-        title: "Build the cross-platform Rust launcher",
-        body: "Requires Rust (1.80+). Outputs <code>target\\&lt;triple&gt;\\release\\r1xo.exe</code> (or <code>r1xo</code> on Unix):",
+        title: "Build the launcher",
+        body: "Requires Rust 1.80+:",
         code: {
           label: "PowerShell",
           content: `cd launcher
-cargo build --release --target x86_64-pc-windows-msvc
-cargo build --release --target i686-pc-windows-msvc
-cargo clippy --all-targets -- -D warnings
-cargo test --all-targets`
+cargo build --release`
         }
       },
       {
-        title: "Build the 32-bit client mod DLLs & backend",
-        body: "Requires Visual Studio 2022 (C++ x86 tools) and Premake 5. Outputs <code>r1xo.dll</code>, <code>r1-iips.dll</code>, and <code>r1-version.dll</code> in <code>build\\bin\\Win32\\Release\\</code>:",
+        title: "Build the mod DLLs",
+        body: "Requires Visual Studio 2022 (C++ x86) and outputs to <code>build\\bin\\Win32\\Release\\</code>:",
         code: {
           label: "cmd",
-          content: `build.bat
-# Debug build:
-build.bat debug`
+          content: `build.bat`
         }
       },
       {
-        title: "Run verification tests",
-        body: "Check the protocol compatibility number and run the backend unit tests:",
+        title: "Run checks",
+        body: "Verify launcher tests and protocol compatibility:",
         code: {
           label: "PowerShell",
-          content: `uv run python tools\\check_compat.py
-cd backend
-uv run --with cryptography python -m unittest discover -s tests -v`
+          content: `cargo test --manifest-path launcher\\Cargo.toml --all-targets
+uv run python tools\\check_compat.py`
         }
       }
     ]
