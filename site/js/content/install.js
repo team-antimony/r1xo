@@ -74,33 +74,15 @@ devmap mp_seatown war`
     label: "Build from Source",
     badge: "Developer",
     summary:
-      "Build the Rust launcher and 32-bit MSVC client mod DLLs.",
+      "Build instructions for the launcher, client mod DLLs, and dedicated server live in the source repositories on GitHub.",
     steps: [
       {
-        title: "Build the launcher",
-        body: "Requires Rust 1.80+:",
-        code: {
-          label: "PowerShell",
-          content: `cd launcher
-cargo build --release`
-        }
+        title: "Launcher & Client Mod (r1xo-client)",
+        body: "Covers building the Rust launcher (Windows, Linux, macOS) and the 32-bit MSVC client mod DLLs: <a href=\"https://github.com/team-antimony/r1xo-client#building\" target=\"_blank\" rel=\"noopener\">team-antimony/r1xo-client#building &#8599;</a>."
       },
       {
-        title: "Build the mod DLLs",
-        body: "Requires Visual Studio 2022 (C++ x86) and outputs to <code>build\\bin\\Win32\\Release\\</code>:",
-        code: {
-          label: "cmd",
-          content: `build.bat`
-        }
-      },
-      {
-        title: "Run checks",
-        body: "Verify launcher tests and protocol compatibility:",
-        code: {
-          label: "PowerShell",
-          content: `cargo test --manifest-path launcher\\Cargo.toml --all-targets
-uv run python tools\\check_compat.py`
-        }
+        title: "Dedicated Server (r1xo-server)",
+        body: "Covers building <code>codoMP_319.exe</code> with MSYS2 MinGW32 or Linux 32-bit toolchains: <a href=\"https://github.com/team-antimony/r1xo-server#building\" target=\"_blank\" rel=\"noopener\">team-antimony/r1xo-server#building &#8599;</a>."
       }
     ]
   }
