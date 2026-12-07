@@ -185,7 +185,8 @@ img, svg {
   color: var(--blue);
 }
 
-/* In-view reveal: content stays visible if JS or IntersectionObserver is unavailable. */
+/* Scroll-driven in-view reveal: pure CSS progressive enhancement (no JS).
+ * Browsers without animation-timeline: view() render elements immediately visible. */
 @keyframes reveal-in {
   from {
     opacity: 0;
@@ -197,15 +198,24 @@ img, svg {
   }
 }
 
-.reveal-item.is-visible {
-  animation: reveal-in 480ms var(--ease-out) both;
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-center-head,
+    .pillar,
+    .faq-minimal-item,
+    .faq-item,
+    .page-hero-inner {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal-item.is-visible { animation: none; }
   .btn:active { transform: none; }
-  .mobile-drawer.open { animation: none; }
+  .nav-drawer-input:checked ~ .mobile-drawer { animation: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;

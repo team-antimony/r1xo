@@ -24,6 +24,7 @@ export function initShell(activePage = "home") {
 
     headerMount.innerHTML = `
       <div class="nav-wrap">
+        <input type="checkbox" id="nav-drawer-toggle" class="nav-drawer-input" aria-label="Toggle navigation">
         <header class="site-header">
           <a class="brand-link" href="./index.html" aria-label="R1XO home">
             <img class="brand-logo" src="./assets/r1xo-logo.svg" alt="R1XO" height="22">
@@ -38,18 +39,17 @@ export function initShell(activePage = "home") {
               </svg>
               <span>GitHub</span>
             </a>
-            <button
-              type="button"
+            <label
+              for="nav-drawer-toggle"
               class="nav-toggle"
               id="nav-toggle"
               aria-label="Toggle navigation"
-              aria-expanded="false"
               aria-controls="mobile-drawer"
             >
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M3 5H17M3 10H17M3 15H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
               </svg>
-            </button>
+            </label>
           </div>
         </header>
 
@@ -63,8 +63,8 @@ export function initShell(activePage = "home") {
 
   if (headerMount) {
     const navWrap = headerMount.querySelector(".nav-wrap");
-    const drawer = headerMount.querySelector("#mobile-drawer");
-    if (navWrap && drawer) {
+    const drawerToggle = headerMount.querySelector("#nav-drawer-toggle");
+    if (navWrap && drawerToggle) {
       const mobile = window.matchMedia("(max-width: 720px)");
       let lastY = window.scrollY;
       let frame = 0;
@@ -74,7 +74,7 @@ export function initShell(activePage = "home") {
       const update = () => {
         frame = 0;
         const y = window.scrollY;
-        if (!mobile.matches || y <= 16 || drawer.classList.contains("open")) {
+        if (!mobile.matches || y <= 16 || drawerToggle.checked) {
           setHidden(false);
         } else if (y > lastY + 8 && y > 72) {
           setHidden(true);

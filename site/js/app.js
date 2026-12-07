@@ -4,12 +4,10 @@
 
 import { SITE_CONFIG } from "./config.js";
 import { initShell } from "./components/shell.js";
-import { initNav } from "./components/nav.js";
 import { initInstallView } from "./components/install-view.js";
 import { initDocsView } from "./components/docs-view.js";
 import { initFaqView } from "./components/faq-view.js";
 import { initServersView } from "./components/servers-view.js";
-import { initReveal } from "./components/reveal.js";
 import { bindCopyButtons } from "./components/ui.js";
 
 function hydrateConfigBindings() {
@@ -45,11 +43,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const page = document.body.dataset.page || "home";
   initShell(page);
   hydrateConfigBindings();
-  initNav();
   initInstallView();
   initDocsView();
   initFaqView();
   initServersView();
-  initReveal();
   bindCopyButtons(document);
 });
