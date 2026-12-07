@@ -13,7 +13,7 @@ export const INSTALL_TABS = [
     callout: {
       tone: "amber",
       title: "Before You Start",
-      body: "Place your own 3.19.26.22 game install in a short ASCII path outside Program Files (for example <code>C:\\Games\\codol</code>). Python 3 and <code>uv</code> are only needed for the local backend; the portable release includes them."
+      body: "Place your own clean 3.19.26.22 game install in a short ASCII path outside Program Files (for example <code>C:\\Games\\codol</code>). There is no bundled/portable game release; <code>r1xo-client.zip</code> is a drop-in archive that already includes embedded Python for the local backend."
     },
     steps: [
       {
