@@ -77,8 +77,12 @@ devmap mp_seatown war`
       "Build instructions for the launcher, client mod DLLs, and dedicated server live in the source repositories on GitHub.",
     steps: [
       {
-        title: "Launcher & Client Mod (r1xo-client)",
-        body: "Covers building the Rust launcher (Windows, Linux, macOS) and the 32-bit MSVC client mod DLLs: <a href=\"https://github.com/team-antimony/r1xo-client#building\" target=\"_blank\" rel=\"noopener\">team-antimony/r1xo-client#building &#8599;</a>."
+        title: "Launcher (r1xo-launcher)",
+        body: "Covers building the cross-platform Rust WebView launcher (Windows, Linux, macOS): <a href=\"https://github.com/team-antimony/r1xo-launcher#building\" target=\"_blank\" rel=\"noopener\">team-antimony/r1xo-launcher#building &#8599;</a>."
+      },
+      {
+        title: "Client Mod (r1xo-client)",
+        body: "Covers building the 32-bit MSVC client mod DLLs and running backend tests: <a href=\"https://github.com/team-antimony/r1xo-client#building\" target=\"_blank\" rel=\"noopener\">team-antimony/r1xo-client#building &#8599;</a>."
       },
       {
         title: "Dedicated Server (r1xo-server)",

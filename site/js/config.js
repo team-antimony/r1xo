@@ -18,6 +18,7 @@ const DEFAULTS = {
     { id: "319", label: "3.19.26.22", tag: "Retail (1649370)", gamename: "CoDOL319" }
   ],
   githubOrg: "team-antimony",
+  launcherRepo: "r1xo-launcher",
   clientRepo: "r1xo-client",
   serverRepo: "r1xo-server",
   defaultBranch: "main",
@@ -50,6 +51,7 @@ export const SITE_CONFIG = {
   githubOrg: org,
   clientRepo,
   urls: {
+    launcherRepo: `https://github.com/${org}/${DEFAULTS.launcherRepo}`,
     clientRepo: `https://github.com/${org}/${clientRepo}`,
     releases: "./download.html",
     issues: `https://github.com/${org}/${clientRepo}/issues`,

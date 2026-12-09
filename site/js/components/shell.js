@@ -109,9 +109,10 @@ export function initShell(activePage = "home") {
             <a href="./install.html">Install</a>
             <a href="./docs.html">Documentation</a>
             <a href="./faq.html">FAQ</a>
-            <a href="${escapeHtml(SITE_CONFIG.urls.clientRepo)}" target="_blank" rel="noopener">GitHub</a>
-            <a href="${escapeHtml(SITE_CONFIG.urls.releases)}" target="_blank" rel="noopener">Latest release</a>
-            <a href="${escapeHtml(SITE_CONFIG.urls.serverRepo)}" target="_blank" rel="noopener">Server files</a>
+            <a href="${escapeHtml(SITE_CONFIG.urls.launcherRepo)}" target="_blank" rel="noopener">Launcher source</a>
+            <a href="${escapeHtml(SITE_CONFIG.urls.clientRepo)}" target="_blank" rel="noopener">Client source</a>
+            <a href="${escapeHtml(SITE_CONFIG.urls.serverRepo)}" target="_blank" rel="noopener">Server source</a>
+            <a href="${escapeHtml(SITE_CONFIG.urls.releases)}">Download</a>
           </nav>
           <p class="footer-legal">
             r1xo is an independent open-source project (${escapeHtml(SITE_CONFIG.license)}).

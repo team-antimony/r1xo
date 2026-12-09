@@ -43,7 +43,7 @@ Run it from inside `site/`: Pages Functions are resolved from `./functions` in t
 directory, so deploying the parent directory would upload the static pages without the download
 gate. Set `TURNSTILE_SECRET` in the Pages project before deploying. When renaming this
 repository or the server repository, update the fallback defaults in `site/js/config.js`
-(`clientRepo`, `serverRepo`, `defaultBranch`).
+(`launcherRepo`, `clientRepo`, `serverRepo`, `defaultBranch`).
 
 ## UI & CSS Standards
 

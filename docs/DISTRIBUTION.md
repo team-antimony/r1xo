@@ -1,21 +1,21 @@
 # Release and server distribution
 
 This repository publishes the public r1xo site (`r1xo.imaginary.network`) and Cloudflare Pages download
-endpoints. Source code lives in `team-antimony/r1xo-client` and `team-antimony/r1xo-server`; game-derived
-data never belongs in this repository.
+endpoints. Source code lives in `team-antimony/r1xo-launcher`, `team-antimony/r1xo-client`, and
+`team-antimony/r1xo-server`; game-derived data never belongs in this repository.
 
 ## Artifact classes
 
 | Artifact | Where | Contains |
 |---|---|---|
-| `r1xo-launcher-<version>-<target>.zip` | [r1xo.imaginary.network/download](https://r1xo.imaginary.network/download) & R2 `launcher/<version>/` | standalone native `r1xo` launcher (`windows-x86_64`, `windows-x86`, `linux-x86_64`, `linux-aarch64`, `macos-aarch64`) |
+| `r1xo-launcher-<version>-<target>.zip` | `team-antimony/r1xo-launcher` GitHub Releases, [r1xo.imaginary.network/download](https://r1xo.imaginary.network/download) & R2 `launcher/<version>/` | standalone native `r1xo` launcher (`windows-x86_64`, `windows-x86`, `linux-x86_64`, `linux-aarch64`, `macos-aarch64`) |
 | `r1xo-client-<version>.zip` | `team-antimony/r1xo-client` GitHub Releases & R2 `client/<version>/` | client mod DLLs (`r1xo.dll`, `r1-iips.dll`, `r1-version.dll`), `backend/`, embedded `python/`, `mods/`, branding, docs (**no `r1xo.exe` launcher binary**) |
-| `r1xo-server-<version>.zip` | Cloudflare R2 `server/<version>/` only (**not distributed on GitHub**) | `bin/codoMP_319.exe`, configs, scripts, clean `data/` |
+| `r1xo-server-<version>.zip` | `team-antimony/r1xo-server` GitHub Releases & R2 `server/<version>/` | `bin/codoMP_319.exe`, configs, scripts, clean `data/` |
 | `r1xo_c1_compat.zip` | private host link | 1.1.1.13-derived compatibility data, game-derived |
 | server data drop | [r1xo.imaginary.network/download](https://r1xo.imaginary.network/download) | zones, IWDs and tables for a ready-to-run server, game-derived |
 
-Every versioned R2 directory carries `SHA256SUMS.txt`. Source availability: `r1xo-client` is GPL-3.0 and
-`r1xo-server` is AGPL-3.0-or-later. Server release archives are never published on GitHub.
+Every release directory carries `SHA256SUMS.txt`. Source availability: `r1xo-launcher` and `r1xo-client` are GPL-3.0, and
+`r1xo-server` is AGPL-3.0-or-later.
 
 ## Cloudflare R2 Manifest (`channels/{release,beta}.json`, `schema: 2`)
 

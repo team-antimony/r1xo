@@ -56,7 +56,7 @@ export const DOC_MODULES = [
       title: "Technical details: staging, retail verification, and TOML themes",
       body: `<p><strong>Staging Layout:</strong> Client and server releases stage into <code>&lt;staging&gt;\\client\\</code> and <code>&lt;staging&gt;\\server\\</code> (default <code>C:\\ProgramData\\r1xo</code> on Windows, with automatic fallback to <code>%LOCALAPPDATA%\\r1xo</code> only if ProgramData is non-writable). <code>launcher.json</code> stores update channel, auto-update toggles, and theme preferences; custom TOML theme packs live in <code>&lt;staging&gt;\\themes\\*.toml</code>.</p>
       <p><strong>Retail Verification:</strong> <code>r1xo.exe</code> inspects executables via pure-Rust PE32 parsing (<code>pelite</code>) for build <code>1649370</code>, retail section/signature checks, and SHA-256 verification. Unpacked or modified executables are strictly rejected.</p>
-      <p><strong>Load path:</strong> On launch, <code>r1xo.exe</code> installs <code>r1-version.dll</code> as <code>&lt;game&gt;\\version.dll</code> (and <code>&lt;game&gt;\\IIPS\\version.dll</code>), which loads <code>r1-iips.dll</code> + <code>r1xo.dll</code> from <code>&lt;staging&gt;\\client\\</code> before the packer's entry point.</p>`
+      <p><strong>Load path:</strong> On launch, <code>r1xo.exe</code> installs <code>r1-version.dll</code> as <code>&lt;game&gt;\\version.dll</code> (and <code>&lt;game&gt;\\IIPS\\version.dll</code>), which loads <code>r1-iips.dll</code> + <code>r1xo.dll</code> from <code>&lt;staging&gt;\\client\\</code> before the packer's entry point. Source code lives in <a href="https://github.com/team-antimony/r1xo-launcher" target="_blank" rel="noopener">team-antimony/r1xo-launcher &#8599;</a>.</p>`
     }
   },
   {
