@@ -1,0 +1,143 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/PageHero.astro";
+import DocView from "../../components/DocView.astro";
+import { DOC_MODULES } from "../../data/docs";
+import { INSTALL_GUIDES } from "../../data/install";
+
+const primaryGuides = INSTALL_GUIDES.slice(0, 2);
+const secondaryGuides = INSTALL_GUIDES.slice(2);
+const clientModules = DOC_MODULES.filter((m) => m.category === "client");
+const serverModules = DOC_MODULES.filter((m) => m.category === "server");
+---
+
+<BaseLayout
+  title="Documentation — r1xo"
+  description="Quick-start guides and full reference documentation for the r1xo client, dedicated server, master network, modding, GSC scripting, and troubleshooting."
+  activePage="docs"
+  canonicalPath="/docs"
+>
+  <PageHero
+    title="Documentation"
+    lead="Quick-start setup guides and full reference documentation for players, server hosts, and modders."
+    compact
+  />
+
+  <section class="section">
+    <div class="container">
+      <DocView>
+        <div class="doc-header">
+          <h2>Documentation Overview</h2>
+          <span class="badge badge-blue">Guides &amp; Reference</span>
+        </div>
+
+        <p class="doc-lead">
+          Everything you need to install the client, host a public or LAN server, configure controls and integrations, or build custom scripts and mods. Pick a quick-start guide to get moving, or browse the reference chapters below.
+        </p>
+
+        <div class="doc-block">
+          <h3>Start Here — Quick-Start Guides</h3>
+          <div class="doc-index-grid doc-index-grid--featured">
+            {
+              primaryGuides.map((guide) => (
+                <a class="doc-index-card doc-index-card--featured" href={guide.href}>
+                  <div class="doc-index-card-head">
+                    <h4>{guide.title}</h4>
+                    <span class="doc-index-arrow" aria-hidden="true">
+                      &rarr;
+                    </span>
+                  </div>
+                  <p>{guide.summary}</p>
+                  {guide.quick && guide.quick.length > 0 && (
+                    <div class="doc-index-pins">
+                      {guide.quick.slice(0, 3).map((item) => (
+                        <span class="doc-pin">{item.key}</span>
+                      ))}
+                    </div>
+                  )}
+                </a>
+              ))
+            }
+          </div>
+
+          <div class="doc-index-grid doc-index-grid--secondary">
+            {
+              secondaryGuides.map((guide) => (
+                <a class="doc-index-card" href={guide.href}>
+                  <div class="doc-index-card-head">
+                    <h4>{guide.title}</h4>
+                    <span class="doc-index-arrow" aria-hidden="true">
+                      &rarr;
+                    </span>
+                  </div>
+                  <p>{guide.summary}</p>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="doc-block">
+          <h3>Client &amp; Gameplay</h3>
+          <div class="doc-index-grid">
+            {
+              clientModules.map((mod) => (
+                <a class="doc-index-card" href={`/docs/${mod.id}`}>
+                  <div class="doc-index-card-head">
+                    <h4>{mod.title}</h4>
+                    <span class="doc-index-arrow" aria-hidden="true">
+                      &rarr;
+                    </span>
+                  </div>
+                  <p>{mod.lead}</p>
+                  {mod.quick && mod.quick.length > 0 && (
+                    <div class="doc-index-pins">
+                      {mod.quick.slice(0, 3).map((item) => (
+                        <span class="doc-pin">{item.key}</span>
+                      ))}
+                    </div>
+                  )}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="doc-block">
+          <h3>Hosting &amp; Modding</h3>
+          <div class="doc-index-grid">
+            {
+              serverModules.map((mod) => (
+                <a
+                  class:list={[
+                    "doc-index-card",
+                    { "doc-index-card--caution": mod.experimental },
+                  ]}
+                  href={`/docs/${mod.id}`}
+                >
+                  <div class="doc-index-card-head">
+                    <h4>{mod.title}</h4>
+                    <div class="doc-index-head-meta">
+                      {mod.experimental && <span class="doc-pin doc-pin--amber">WIP</span>}
+                      <span class="doc-index-arrow" aria-hidden="true">
+                        &rarr;
+                      </span>
+                    </div>
+                  </div>
+                  <p>{mod.lead}</p>
+                  {mod.quick && mod.quick.length > 0 && (
+                    <div class="doc-index-pins">
+                      {mod.quick.slice(0, 3).map((item) => (
+                        <span class="doc-pin">{item.key}</span>
+                      ))}
+                    </div>
+                  )}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </DocView>
+    </div>
+  </section>
+</BaseLayout>

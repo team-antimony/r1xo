@@ -1,0 +1,203 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { FEATURE_PILLARS, SITE_CONFIG } from "../data/site";
+import { RELEASES } from "../data/releases";
+import { FAQ_ITEMS, HOME_FAQ_IDS } from "../data/faq";
+
+const homeFaqs = HOME_FAQ_IDS.map((id) => FAQ_ITEMS.find((item) => item.id === id)).filter(
+  (item): item is NonNullable<typeof item> => Boolean(item)
+);
+---
+
+<BaseLayout
+  title="r1xo — Call of Duty: Online (使命召唤OL)"
+  description="Community multiplayer client and dedicated server for Call of Duty: Online."
+  activePage="home"
+  canonicalPath="/"
+>
+  <h1 class="sr-only">r1xo — Call of Duty: Online (使命召唤OL)</h1>
+
+  <section class="hero">
+    <div class="hero-backdrop" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <img class="hero-logo" src="/assets/r1xo-logo.svg" alt="R1XO" width="360" height="108" />
+      <p class="hero-subtitle">Multiplayer client for Call of Duty: Online (<span class="nowrap">使命召唤OL</span>).</p>
+
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/download">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"></path>
+          </svg>
+          <span>Download</span>
+        </a>
+        <a class="btn btn-outline" href="/install">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>Install Guide</span>
+        </a>
+      </div>
+
+      <p class="hero-note">
+        Requires your own copy of {SITE_CONFIG.supportedBuild.label} (build {SITE_CONFIG.supportedBuild.build}).
+      </p>
+
+      <div class="hero-divider" aria-hidden="true"></div>
+
+      <div class="hero-links">
+        <a href={SITE_CONFIG.urls.clientRepo} target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"
+            ></path>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a href="/docs">Documentation</a>
+        <a href="/install/server">Host a Server</a>
+        <span class="hero-release">
+          <span class="badge badge-blue">{RELEASES.channel}</span>
+          <span class="hero-release-version">v{RELEASES.client.version}</span>
+        </span>
+        <span class="hero-platforms" aria-label="Supported platforms">
+          <span class="platform">Windows</span>
+          <span aria-hidden="true">&middot;</span>
+          <span class="platform">Linux / Proton</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-center-head">
+        <h2>Features</h2>
+      </div>
+
+      <div class="pillars-grid">
+        {
+          FEATURE_PILLARS.map((pillar) => (
+            <div class="pillar">
+              {pillar.icon === "server" && (
+                <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="6" rx="1" />
+                  <rect x="3" y="14" width="18" height="6" rx="1" />
+                  <circle cx="7" cy="7" r="1" fill="currentColor" />
+                  <circle cx="7" cy="17" r="1" fill="currentColor" />
+                </svg>
+              )}
+              {pillar.icon === "users" && (
+                <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              )}
+              {pillar.icon === "layers" && (
+                <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 17 12 22 22 17" />
+                  <polyline points="2 12 12 17 22 12" />
+                </svg>
+              )}
+              {pillar.icon === "gamepad" && (
+                <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <rect x="2" y="6" width="20" height="12" rx="2" />
+                  <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01" />
+                </svg>
+              )}
+              {pillar.icon === "sliders" && (
+                <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <line x1="4" y1="21" x2="4" y2="14" />
+                  <line x1="4" y1="10" x2="4" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12" y2="3" />
+                  <line x1="20" y1="21" x2="20" y2="16" />
+                  <line x1="20" y1="12" x2="20" y2="3" />
+                  <line x1="1" y1="14" x2="7" y2="14" />
+                  <line x1="9" y1="8" x2="15" y2="8" />
+                  <line x1="17" y1="16" x2="23" y2="16" />
+                </svg>
+              )}
+              {pillar.icon === "terminal" && (
+                <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <polyline points="4 17 10 11 4 5" />
+                  <line x1="12" y1="19" x2="20" y2="19" />
+                </svg>
+              )}
+              <h3>{pillar.title}</h3>
+              <p>{pillar.description}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-bordered">
+    <div class="container-narrow">
+      <div class="section-center-head">
+        <h2>A few things to know</h2>
+      </div>
+
+      <div class="faq-minimal-list">
+        {
+          homeFaqs.map((item) => (
+            <details class="faq-minimal-item">
+              <summary>
+                <span>{item.q}</span>
+                <span class="faq-plus" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <div class="faq-minimal-body" set:html={item.aHtml} />
+            </details>
+          ))
+        }
+      </div>
+
+      <div style="text-align: center; margin-top: var(--space-5);">
+        <a class="text-cta" href="/faq">View full FAQ &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-bordered" id="community">
+    <div class="container-narrow">
+      <div class="community-grid">
+        <div class="community-copy">
+          <h2>{SITE_CONFIG.discord.name} Discord</h2>
+          <p>
+            Join the {SITE_CONFIG.discord.name} Discord server for release updates, match coordination, server hosting help, and modding discussion.
+          </p>
+          <a
+            class="btn btn-outline community-cta"
+            href={SITE_CONFIG.urls.discord}
+            target="_blank"
+            rel="noopener"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.48 0c-.17-.39-.41-.87-.62-1.25a.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.11 13.11 13.11 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"
+              ></path>
+            </svg>
+            <span>Join {SITE_CONFIG.discord.name}</span>
+          </a>
+        </div>
+        <div class="discord-widget-frame">
+          <iframe
+            class="discord-widget"
+            src={SITE_CONFIG.discord.widgetUrl}
+            title={`${SITE_CONFIG.discord.name} Discord server`}
+            width="350"
+            height="500"
+            loading="lazy"
+            sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
