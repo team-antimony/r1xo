@@ -1,26 +1,38 @@
-# r1xo distribution
+# r1xo Hub & Distribution
 
-Release distribution for **r1xo**, a custom client and launcher for Call of Duty: Online 3.19.26.22, and
-**r1xo-server**, its dedicated server.
+Public website ([r1xo.imaginary.network](https://r1xo.imaginary.network)), documentation, and release distribution
+metadata for **r1xo** — the community launcher, custom client, and dedicated server for **Call of Duty: Online
+3.19.26.22** (build `1649370`).
 
-This repository carries the public site source, release metadata, Cloudflare Pages download endpoints, and
-install documentation. It contains no game files, keys, zones, or extracted assets.
+This repository contains the public site source, Cloudflare Pages endpoints, and install/hosting documentation. It
+contains no game files, keys, zones, or extracted assets.
 
-| Project | Source | License |
-|---|---|---|
-| r1xo (custom client & launcher) | [team-antimony/r1xo-client](https://github.com/team-antimony/r1xo-client) | GPL-3.0 |
-| r1xo-server | [team-antimony/r1xo-server](https://github.com/team-antimony/r1xo-server) | AGPL-3.0-or-later |
+## Repositories
 
-## Downloads
+| Project | Source | Role | License |
+|---|---|---|---|
+| **r1xo-launcher** | [team-antimony/r1xo-launcher](https://github.com/team-antimony/r1xo-launcher) | Standalone cross-platform Rust WebView launcher (`r1xo.exe` / `r1xo`) | GPL-3.0-only |
+| **r1xo-client** | [team-antimony/r1xo-client](https://github.com/team-antimony/r1xo-client) | 3.19 client mod DLLs (`r1xo.dll`, `r1-iips.dll`, `r1-version.dll`), local backend, FastDL, mods & usermaps | GPL-3.0 |
+| **r1xo-server** | [team-antimony/r1xo-server](https://github.com/team-antimony/r1xo-server) | 3.19-native dedicated server (`codoMP_319.exe`), GSC VM extensions, `mod.ff` & usermap hosting | AGPL-3.0-or-later |
 
-- **r1xo Launcher (`r1xo.exe`)**: Hosted on Cloudflare R2 and downloaded via
-  [r1xo.imaginary.network/download](https://r1xo.imaginary.network/download) (not distributed on GitHub Releases).
-- **Client mod payloads (`r1xo-client-<version>.zip`, no launcher binary)**: Published on
-  [team-antimony/r1xo-client Releases](https://github.com/team-antimony/r1xo-client/releases) and mirrored on
-  Cloudflare R2 (`client/<version>/`) for automatic updates inside the launcher.
-- **Dedicated server**: **Not** distributed as release archives on GitHub (`team-antimony/r1xo-server` is
-  source-only). The launcher fetches server updates from Cloudflare R2 (`server/<version>/`), and private
-  server data is available via [r1xo.imaginary.network/download](https://r1xo.imaginary.network/download).
-  See [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
+## Downloads & Updates
+
+All three projects publish versioned release archives with `SHA256SUMS.txt` on GitHub Releases, with Cloudflare R2
+mirrors (`releases.imaginary.network`) as fallback for the launcher's built-in updater:
+
+- **Launcher (`r1xo-launcher-<version>-<target>.zip`)**: Download from
+  [r1xo.imaginary.network/download](https://r1xo.imaginary.network/download) or
+  [team-antimony/r1xo-launcher Releases](https://github.com/team-antimony/r1xo-launcher/releases).
+- **Client payload (`r1xo-client-<version>.zip`)**: Published on
+  [team-antimony/r1xo-client Releases](https://github.com/team-antimony/r1xo-client/releases) and fetched automatically
+  by the launcher.
+- **Dedicated server (`r1xo-server-<version>.zip`)**: Published on
+  [team-antimony/r1xo-server Releases](https://github.com/team-antimony/r1xo-server/releases) and fetched automatically
+  by the launcher. The server runs 100% natively against a local retail `3.19.26.22` installation (`start-server.ps1` /
+  `start-server.sh`) with no legacy 1.1.1.13/QA compatibility packs required.
+
+See [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) for artifact layout and update-channel details.
+
+---
 
 Call of Duty: Online belongs to Activision and Tencent. This repository contains none of its files.
