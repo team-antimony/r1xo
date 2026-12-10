@@ -4,9 +4,6 @@ import PageHero from "../components/PageHero.astro";
 import { RELEASES } from "../data/releases";
 import { SITE_CONFIG } from "../data/site";
 
-const turnstileSitekey =
-  import.meta.env.PUBLIC_TURNSTILE_SITEKEY || "0x4AAAAAAGg_FUrOje8HquDS";
-
 const launcherTargets = [
   { entry: RELEASES.launcherX64, label: "Windows 64-bit (x86_64) — Recommended" },
   { entry: RELEASES.launcherX86, label: "Windows 32-bit (x86)" },
@@ -35,8 +32,6 @@ const allEntries = [
 
   <section class="section">
     <div class="container dl-stack">
-      <div id="download-turnstile" class="dl-turnstile-hidden" data-sitekey={turnstileSitekey} aria-hidden="true"></div>
-
       <article class="dl-hero-card">
         <div class="dl-hero-head">
           <div>
@@ -63,6 +58,7 @@ const allEntries = [
               launcherTargets.map(({ entry, label }, idx) => (
                 <option
                   value={entry.id}
+                  data-url={entry.externalUrl}
                   data-filename={entry.filename}
                   data-size={entry.sizeLabel}
                   data-note={entry.notes}
@@ -73,21 +69,19 @@ const allEntries = [
               ))
             }
           </select>
-          <button
-            type="button"
+          <a
             id="launcher-download-btn"
             class="btn btn-primary"
-            data-download-artifact={RELEASES.launcherX64.id}
+            href={RELEASES.launcherX64.externalUrl}
           >
             Download Launcher
-          </button>
+          </a>
         </div>
 
         <div class="dl-hero-meta">
           <span id="launcher-file-meta">
             {RELEASES.launcherX64.filename} &middot; {RELEASES.launcherX64.sizeLabel}
           </span>
-          <p id="download-status" class="download-status" role="status" aria-live="polite"></p>
         </div>
       </article>
 
@@ -105,13 +99,12 @@ const allEntries = [
                       <span>{item.sizeLabel}</span>
                     </div>
                   </div>
-                  <button
-                    type="button"
+                  <a
                     class="btn btn-outline btn-sm"
-                    data-download-artifact={item.id}
+                    href={item.externalUrl}
                   >
                     Download
-                  </button>
+                  </a>
                 </div>
                 <p class="dl-compact-desc">{item.notes}</p>
               </article>
@@ -157,16 +150,15 @@ const allEntries = [
   </section>
 
   <script>
-    import "../scripts/download-gate";
-
     const select = document.getElementById("launcher-platform") as HTMLSelectElement | null;
-    const btn = document.getElementById("launcher-download-btn") as HTMLButtonElement | null;
+    const btn = document.getElementById("launcher-download-btn") as HTMLAnchorElement | null;
     const meta = document.getElementById("launcher-file-meta");
     if (select && btn && meta) {
       const sync = () => {
         const opt = select.selectedOptions[0];
         if (!opt) return;
-        btn.dataset.downloadArtifact = opt.value;
+        const url = opt.dataset.url ?? "";
+        if (url) btn.href = url;
         const fname = opt.dataset.filename ?? "";
         const size = opt.dataset.size ?? "";
         meta.textContent = `${fname} · ${size}`;
