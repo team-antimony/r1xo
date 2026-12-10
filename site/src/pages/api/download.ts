@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { RELEASES } from "../../data/releases";
 import {
   signDownloadTicket,
   verifyDownloadTicket,
@@ -14,40 +15,41 @@ const MAX_TTL_SECONDS = 300;
 
 interface ArtifactSpec {
   filename: string;
-  r2Key: string;
   contentType: string;
+  githubUrl?: string;
+  r2Key?: string;
 }
 
 const ARTIFACTS: Record<string, ArtifactSpec> = {
   "launcher-x64": {
-    filename: "r1xo-launcher-89aaa92-windows-x86_64.zip",
-    r2Key: "launcher/89aaa92/r1xo-launcher-89aaa92-windows-x86_64.zip",
+    filename: RELEASES.launcherX64.filename,
     contentType: "application/zip",
+    githubUrl: RELEASES.launcherX64.externalUrl,
   },
   "launcher-x86": {
-    filename: "r1xo-launcher-89aaa92-windows-x86.zip",
-    r2Key: "launcher/89aaa92/r1xo-launcher-89aaa92-windows-x86.zip",
+    filename: RELEASES.launcherX86.filename,
     contentType: "application/zip",
+    githubUrl: RELEASES.launcherX86.externalUrl,
   },
   "launcher-linux-x64": {
-    filename: "r1xo-launcher-89aaa92-linux-x86_64.zip",
-    r2Key: "launcher/89aaa92/r1xo-launcher-89aaa92-linux-x86_64.zip",
+    filename: RELEASES.launcherLinuxX64.filename,
     contentType: "application/zip",
+    githubUrl: RELEASES.launcherLinuxX64.externalUrl,
   },
   "launcher-linux-arm64": {
-    filename: "r1xo-launcher-89aaa92-linux-aarch64.zip",
-    r2Key: "launcher/89aaa92/r1xo-launcher-89aaa92-linux-aarch64.zip",
+    filename: RELEASES.launcherLinuxArm64.filename,
     contentType: "application/zip",
+    githubUrl: RELEASES.launcherLinuxArm64.externalUrl,
   },
   client: {
-    filename: "r1xo-client-0.5.1.zip",
-    r2Key: "client/0.5.1/r1xo-client-0.5.1.zip",
+    filename: RELEASES.client.filename,
     contentType: "application/zip",
+    githubUrl: RELEASES.client.externalUrl,
   },
   server: {
-    filename: "r1xo-server-0.5.1.zip",
-    r2Key: "server/0.5.1/r1xo-server-0.5.1.zip",
+    filename: RELEASES.server.filename,
     contentType: "application/zip",
+    githubUrl: RELEASES.server.externalUrl,
   },
 };
 
@@ -200,8 +202,21 @@ export const GET: APIRoute = async ({ request, locals }) => {
     return jsonError("Download link expired or invalid.", 403);
   }
 
-  // Primary path: stream directly from private R2 bucket binding (zero memory buffering).
-  if (env.RELEASES_BUCKET) {
+  // Primary path: explicit override map or tagged GitHub Release asset.
+  const targetOverrides = parseFallbackTargets(env.DOWNLOAD_TARGETS_JSON);
+  const redirectUrl = targetOverrides?.[artifact] ?? spec.githubUrl;
+  if (redirectUrl) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        ...NO_STORE_HEADERS,
+        Location: redirectUrl,
+      },
+    });
+  }
+
+  // Optional R2 path: used only for R2-hosted packs (e.g. extra DLC packs) with an r2Key.
+  if (spec.r2Key && env.RELEASES_BUCKET) {
     try {
       const object = await env.RELEASES_BUCKET.get(spec.r2Key, {
         range: request.headers,
@@ -243,19 +258,6 @@ export const GET: APIRoute = async ({ request, locals }) => {
         }),
       );
     }
-  }
-
-  // Fallback path: secret-backed URL map (never exposed in static HTML/JS).
-  const fallbackTargets = parseFallbackTargets(env.DOWNLOAD_TARGETS_JSON);
-  const fallbackUrl = fallbackTargets?.[artifact];
-  if (fallbackUrl) {
-    return new Response(null, {
-      status: 302,
-      headers: {
-        ...NO_STORE_HEADERS,
-        Location: fallbackUrl,
-      },
-    });
   }
 
   console.error(

@@ -26,7 +26,7 @@ export const GET: APIRoute = () => {
     "",
     "## Latest Published Release",
     "",
-    `- Client & Server Version: \`${RELEASES.version}\` (tag \`${RELEASES.tag}\`, launcher commit \`${RELEASES.launcherVersion}\`, released \`${RELEASES.date}\`)`,
+    `- Release Version: \`${RELEASES.version}\` (tag \`${RELEASES.tag}\`, released \`${RELEASES.date}\`)`,
     `- Protocol compatibility: \`r1_compat = ${SITE_CONFIG.compat}\``,
     `- Downloads: ${base}/download`,
     "",
