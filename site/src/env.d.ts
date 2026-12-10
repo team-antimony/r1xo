@@ -5,6 +5,7 @@ type RuntimeSecrets = {
   TURNSTILE_SECRET?: string;
   DOWNLOAD_SIGNING_SECRET?: string;
   DOWNLOAD_TARGETS_JSON?: string;
+  GITHUB_TOKEN?: string;
 };
 
 type WorkerEnv = Env & RuntimeSecrets;

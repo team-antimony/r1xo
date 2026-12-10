@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { RELEASES } from "../../data/releases";
+import { getLiveReleases, type ReleaseBundle } from "../../data/releases";
 import {
   signDownloadTicket,
   verifyDownloadTicket,
@@ -20,38 +20,40 @@ interface ArtifactSpec {
   r2Key?: string;
 }
 
-const ARTIFACTS: Record<string, ArtifactSpec> = {
-  "launcher-x64": {
-    filename: RELEASES.launcherX64.filename,
-    contentType: "application/zip",
-    githubUrl: RELEASES.launcherX64.externalUrl,
-  },
-  "launcher-x86": {
-    filename: RELEASES.launcherX86.filename,
-    contentType: "application/zip",
-    githubUrl: RELEASES.launcherX86.externalUrl,
-  },
-  "launcher-linux-x64": {
-    filename: RELEASES.launcherLinuxX64.filename,
-    contentType: "application/zip",
-    githubUrl: RELEASES.launcherLinuxX64.externalUrl,
-  },
-  "launcher-linux-arm64": {
-    filename: RELEASES.launcherLinuxArm64.filename,
-    contentType: "application/zip",
-    githubUrl: RELEASES.launcherLinuxArm64.externalUrl,
-  },
-  client: {
-    filename: RELEASES.client.filename,
-    contentType: "application/zip",
-    githubUrl: RELEASES.client.externalUrl,
-  },
-  server: {
-    filename: RELEASES.server.filename,
-    contentType: "application/zip",
-    githubUrl: RELEASES.server.externalUrl,
-  },
-};
+function buildArtifacts(releases: ReleaseBundle): Record<string, ArtifactSpec> {
+  return {
+    "launcher-x64": {
+      filename: releases.launcherX64.filename,
+      contentType: "application/zip",
+      githubUrl: releases.launcherX64.externalUrl,
+    },
+    "launcher-x86": {
+      filename: releases.launcherX86.filename,
+      contentType: "application/zip",
+      githubUrl: releases.launcherX86.externalUrl,
+    },
+    "launcher-linux-x64": {
+      filename: releases.launcherLinuxX64.filename,
+      contentType: "application/zip",
+      githubUrl: releases.launcherLinuxX64.externalUrl,
+    },
+    "launcher-linux-arm64": {
+      filename: releases.launcherLinuxArm64.filename,
+      contentType: "application/zip",
+      githubUrl: releases.launcherLinuxArm64.externalUrl,
+    },
+    client: {
+      filename: releases.client.filename,
+      contentType: "application/zip",
+      githubUrl: releases.client.externalUrl,
+    },
+    server: {
+      filename: releases.server.filename,
+      contentType: "application/zip",
+      githubUrl: releases.server.externalUrl,
+    },
+  };
+}
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "private, no-store",
@@ -126,7 +128,8 @@ export const POST: APIRoute = async ({ request, locals, clientAddress }) => {
     return jsonError("Invalid request body.", 400);
   }
 
-  const spec = ARTIFACTS[artifact];
+  const artifacts = buildArtifacts(await getLiveReleases(env.GITHUB_TOKEN));
+  const spec = artifacts[artifact];
   if (!spec) {
     return jsonError("Unknown download artifact.", 400);
   }
@@ -184,7 +187,8 @@ export const GET: APIRoute = async ({ request, locals }) => {
   const expRaw = url.searchParams.get("exp") ?? "";
   const sig = url.searchParams.get("sig") ?? "";
 
-  const spec = ARTIFACTS[artifact];
+  const artifacts = buildArtifacts(await getLiveReleases(env.GITHUB_TOKEN));
+  const spec = artifacts[artifact];
   if (!spec) {
     return jsonError("Invalid download link.", 400);
   }

@@ -1,17 +1,25 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
-import { RELEASES } from "../data/releases";
+import { getLiveReleases } from "../data/releases";
 import { SITE_CONFIG } from "../data/site";
 
+export const prerender = false;
+
+const releases = await getLiveReleases(Astro.locals.runtime?.env?.GITHUB_TOKEN);
+Astro.response.headers.set(
+  "Cache-Control",
+  "public, s-maxage=300, stale-while-revalidate=600",
+);
+
 const launcherTargets = [
-  { entry: RELEASES.launcherX64, label: "Windows 64-bit (x86_64) — Recommended" },
-  { entry: RELEASES.launcherX86, label: "Windows 32-bit (x86)" },
-  { entry: RELEASES.launcherLinuxX64, label: "Linux 64-bit (x86_64)" },
-  { entry: RELEASES.launcherLinuxArm64, label: "Linux ARM64 (aarch64)" },
+  { entry: releases.launcherX64, label: "Windows 64-bit (x86_64) — Recommended" },
+  { entry: releases.launcherX86, label: "Windows 32-bit (x86)" },
+  { entry: releases.launcherLinuxX64, label: "Linux 64-bit (x86_64)" },
+  { entry: releases.launcherLinuxArm64, label: "Linux ARM64 (aarch64)" },
 ];
 
-const manualPackages = [RELEASES.server, RELEASES.client];
+const manualPackages = [releases.server, releases.client];
 const allEntries = [
   ...launcherTargets.map((t) => t.entry),
   ...manualPackages,
@@ -42,12 +50,12 @@ const allEntries = [
           </div>
           <a
             class="badge badge-blue badge-commit"
-            href={`https://github.com/team-antimony/r1xo-launcher/releases/tag/${RELEASES.tag}`}
+            href={`https://github.com/team-antimony/r1xo-launcher/releases/tag/${releases.launcherTag}`}
             target="_blank"
             rel="noopener"
-            title={`r1xo Launcher ${RELEASES.tag} release`}
+            title={`r1xo Launcher ${releases.launcherTag} release`}
           >
-            <span>{RELEASES.tag}</span>
+            <span>{releases.launcherTag}</span>
           </a>
         </div>
 
@@ -72,7 +80,7 @@ const allEntries = [
           <a
             id="launcher-download-btn"
             class="btn btn-primary"
-            href={RELEASES.launcherX64.externalUrl}
+            href={releases.launcherX64.externalUrl}
           >
             Download Launcher
           </a>
@@ -80,7 +88,7 @@ const allEntries = [
 
         <div class="dl-hero-meta">
           <span id="launcher-file-meta">
-            {RELEASES.launcherX64.filename} &middot; {RELEASES.launcherX64.sizeLabel}
+            {releases.launcherX64.filename} &middot; {releases.launcherX64.sizeLabel}
           </span>
         </div>
       </article>

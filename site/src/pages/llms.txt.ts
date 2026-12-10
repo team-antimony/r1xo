@@ -1,20 +1,21 @@
 import type { APIRoute } from "astro";
 import { DOC_MODULES } from "../data/docs";
 import { INSTALL_GUIDES } from "../data/install";
-import { RELEASES } from "../data/releases";
+import { getLiveReleases } from "../data/releases";
 import { SITE_CONFIG } from "../data/site";
 
-export const prerender = true;
+export const prerender = false;
 
-export const GET: APIRoute = () => {
+export const GET: APIRoute = async ({ locals }) => {
   const base = SITE_CONFIG.siteUrl;
+  const releases = await getLiveReleases(locals.runtime?.env?.GITHUB_TOKEN);
   const artifacts = [
-    RELEASES.launcherX64,
-    RELEASES.launcherX86,
-    RELEASES.launcherLinuxX64,
-    RELEASES.launcherLinuxArm64,
-    RELEASES.client,
-    RELEASES.server,
+    releases.launcherX64,
+    releases.launcherX86,
+    releases.launcherLinuxX64,
+    releases.launcherLinuxArm64,
+    releases.client,
+    releases.server,
   ];
   const clientModules = DOC_MODULES.filter((m) => m.category === "client");
   const serverModules = DOC_MODULES.filter((m) => m.category === "server");
@@ -26,11 +27,12 @@ export const GET: APIRoute = () => {
     "",
     "## Latest Published Release",
     "",
-    `- Release Version: \`${RELEASES.version}\` (tag \`${RELEASES.tag}\`, released \`${RELEASES.date}\`)`,
+    `- Launcher Version: \`${releases.launcherVersion}\` (tag \`${releases.launcherTag}\`)`,
+    `- Client & Server Version: \`${releases.version}\` (tag \`${releases.tag}\`, released \`${releases.date}\`)`,
     `- Protocol compatibility: \`r1_compat = ${SITE_CONFIG.compat}\``,
     `- Downloads: ${base}/download`,
     "",
-    `### Release Artifacts (${RELEASES.tag})`,
+    `### Release Artifacts (${releases.launcherTag} / ${releases.tag})`,
     "",
     ...artifacts.map(
       (a) => `- \`${a.id}\` (\`${a.filename}\`, ${a.sizeLabel}, SHA-256 \`${a.sha256}\`): ${a.notes}`

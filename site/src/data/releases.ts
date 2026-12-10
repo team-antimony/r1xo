@@ -24,6 +24,7 @@ export interface ReleaseBundle {
   version: string;
   tag: string;
   launcherVersion: string;
+  launcherTag: string;
   channel: string;
   date: string;
   launcherX64: ReleaseEntry;
@@ -38,6 +39,7 @@ export const RELEASES: ReleaseBundle = {
   version: "0.6.2",
   tag: "v0.6.2",
   launcherVersion: "0.6.2",
+  launcherTag: "v0.6.2",
   channel: "Release",
   date: "2026-12-09",
   launcherX64: {
@@ -131,3 +133,162 @@ export const RELEASES: ReleaseBundle = {
       "https://github.com/team-antimony/r1xo-server/releases/download/v0.6.2/r1xo-server-0.6.2.zip",
   },
 };
+
+const GITHUB_REPOS = {
+  launcher: "team-antimony/r1xo-launcher",
+  client: "team-antimony/r1xo-client",
+  server: "team-antimony/r1xo-server",
+} as const;
+
+const CACHE_TTL_MS = 5 * 60 * 1000;
+let cachedReleases: { bundle: ReleaseBundle; fetchedAt: number } | null = null;
+
+interface GitHubAsset {
+  name: string;
+  size: number;
+  browser_download_url: string;
+  digest?: string | null;
+}
+
+interface GitHubRelease {
+  tag_name: string;
+  published_at?: string;
+  assets?: GitHubAsset[];
+}
+
+function formatSizeMb(bytes: number): string {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function cleanSha256(digest?: string | null): string | undefined {
+  if (!digest) return undefined;
+  const cleaned = digest.replace(/^sha256:/i, "").trim().toLowerCase();
+  return /^[0-9a-f]{64}$/.test(cleaned) ? cleaned : undefined;
+}
+
+function applyAsset(
+  fallback: ReleaseEntry,
+  release: GitHubRelease,
+  asset: GitHubAsset | undefined,
+): ReleaseEntry {
+  if (!asset) return fallback;
+  const version = release.tag_name.replace(/^v/i, "");
+  const date = release.published_at?.slice(0, 10) || fallback.date;
+  return {
+    ...fallback,
+    version,
+    date,
+    filename: asset.name,
+    sizeBytes: asset.size,
+    sizeLabel: formatSizeMb(asset.size),
+    sha256: cleanSha256(asset.digest) ?? fallback.sha256,
+    externalUrl: asset.browser_download_url,
+  };
+}
+
+async function fetchLatestGitHubRelease(
+  repo: string,
+  githubToken?: string,
+): Promise<GitHubRelease | null> {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "r1xo-site",
+  };
+  if (githubToken?.trim()) {
+    headers.Authorization = `Bearer ${githubToken.trim()}`;
+  }
+  const resp = await fetch(
+    `https://api.github.com/repos/${repo}/releases/latest`,
+    { headers },
+  );
+  if (!resp.ok) return null;
+  return (await resp.json()) as GitHubRelease;
+}
+
+/**
+ * Fetches the latest published GitHub Releases for r1xo-launcher, r1xo-client,
+ * and r1xo-server with a 5-minute in-isolate cache, falling back per-repo to
+ * the static RELEASES snapshot if GitHub is unreachable or rate-limited.
+ */
+export async function getLiveReleases(
+  githubToken?: string,
+): Promise<ReleaseBundle> {
+  const now = Date.now();
+  if (cachedReleases && now - cachedReleases.fetchedAt < CACHE_TTL_MS) {
+    return cachedReleases.bundle;
+  }
+
+  const [launcherRes, clientRes, serverRes] = await Promise.allSettled([
+    fetchLatestGitHubRelease(GITHUB_REPOS.launcher, githubToken),
+    fetchLatestGitHubRelease(GITHUB_REPOS.client, githubToken),
+    fetchLatestGitHubRelease(GITHUB_REPOS.server, githubToken),
+  ]);
+
+  let bundle: ReleaseBundle = { ...RELEASES };
+
+  if (launcherRes.status === "fulfilled" && launcherRes.value) {
+    const rel = launcherRes.value;
+    const assets = rel.assets ?? [];
+    const find = (suffix: string) =>
+      assets.find((a) => a.name.toLowerCase().endsWith(suffix));
+    const version = rel.tag_name.replace(/^v/i, "");
+    bundle = {
+      ...bundle,
+      launcherVersion: version,
+      launcherTag: rel.tag_name,
+      launcherX64: applyAsset(
+        bundle.launcherX64,
+        rel,
+        find("-windows-x86_64.zip"),
+      ),
+      launcherX86: applyAsset(
+        bundle.launcherX86,
+        rel,
+        find("-windows-x86.zip"),
+      ),
+      launcherLinuxX64: applyAsset(
+        bundle.launcherLinuxX64,
+        rel,
+        find("-linux-x86_64.zip"),
+      ),
+      launcherLinuxArm64: applyAsset(
+        bundle.launcherLinuxArm64,
+        rel,
+        find("-linux-aarch64.zip"),
+      ),
+    };
+  }
+
+  if (clientRes.status === "fulfilled" && clientRes.value) {
+    const rel = clientRes.value;
+    const asset = (rel.assets ?? []).find(
+      (a) =>
+        a.name.toLowerCase().startsWith("r1xo-client-") &&
+        a.name.toLowerCase().endsWith(".zip"),
+    );
+    const updated = applyAsset(bundle.client, rel, asset);
+    bundle = {
+      ...bundle,
+      version: updated.version,
+      tag: rel.tag_name,
+      date: updated.date,
+      client: updated,
+    };
+  }
+
+  if (serverRes.status === "fulfilled" && serverRes.value) {
+    const rel = serverRes.value;
+    const asset = (rel.assets ?? []).find(
+      (a) =>
+        a.name.toLowerCase().startsWith("r1xo-server-") &&
+        a.name.toLowerCase().endsWith(".zip"),
+    );
+    bundle = {
+      ...bundle,
+      server: applyAsset(bundle.server, rel, asset),
+    };
+  }
+
+  cachedReleases = { bundle, fetchedAt: now };
+  return bundle;
+}
