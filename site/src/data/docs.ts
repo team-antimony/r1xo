@@ -887,9 +887,9 @@ flag_set_hook( flagname )
           ],
         },
         noteHtml:
-          "Steam is strictly an optional adapter: with <code>steam=0</code>, no <code>steam_api64.dll</code>, no configured <code>steam_app_id</code>, or Steam closed, the client and backend run identically without it.",
-        noteTone: "info",
-        noteLabel: "Optional Adapter",
+          "<strong>Quick setup:</strong> (1) Copy a 64-bit <code>steam_api64.dll</code> (SDK 1.50+) from a Steam game you own under <code>steamapps\\common\\</code> (e.g. TF2, CS2, Dota 2, VRChat, Warframe, or Lethal Company). (2) Place it in <code>C:\\ProgramData\\r1xo\\client\\steam_api64.dll</code> (preserved across client updates) or point <code>steam_sdk_dir</code> at it in <code>r1xo.ini</code>. (3) Keep Steam running with <code>steam=auto</code> and <code>steam_app_id=480</code> configured.",
+        noteTone: "tip",
+        noteLabel: "Quick Setup",
       },
       {
         heading: "Limitations & Caveats",
