@@ -10,7 +10,13 @@ interface Props {
 
 function inferLang(label: string, content: string): BuiltinLanguage | "plaintext" {
   const lower = label.toLowerCase();
-  if (lower.includes(".gsc") || content.includes("#if R1_GSC") || content.includes("replaceFunc(")) {
+  if (
+    lower.includes(".gsc") ||
+    lower.includes(".gsh") ||
+    lower.includes("gsc") ||
+    content.includes("#if R1_GSC") ||
+    content.includes("replaceFunc(")
+  ) {
     return "c";
   }
   if (lower.includes("r1xo.ini") || (lower.includes(".ini") && !lower.includes("server.cfg") && !lower.includes("manifest"))) {
@@ -47,7 +53,11 @@ const resolvedLang = lang ?? inferLang(label, content);
   <div class="code-head">
     <span>{label}</span>
     {resolvedLang !== "plaintext" && (
-      <span class="code-lang">{resolvedLang === "c" && label.toLowerCase().includes(".gsc") ? "GSC" : resolvedLang}</span>
+      <span class="code-lang">
+        {resolvedLang === "c" && (label.toLowerCase().includes(".gsc") || label.toLowerCase().includes(".gsh") || label.toLowerCase().includes("gsc"))
+          ? "GSC"
+          : resolvedLang}
+      </span>
     )}
   </div>
   <Code

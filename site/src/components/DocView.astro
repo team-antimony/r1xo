@@ -37,6 +37,21 @@ const currentIdx = tocOrder.findIndex((entry) => entry.href === activeHref);
 const prevEntry = currentIdx > 0 ? tocOrder[currentIdx - 1] : null;
 const nextEntry =
   currentIdx >= 0 && currentIdx < tocOrder.length - 1 ? tocOrder[currentIdx + 1] : null;
+
+function slugifyHeading(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const blockLinks =
+  activeModule && activeModule.blocks.length >= 5
+    ? activeModule.blocks.map((block) => ({
+        id: slugifyHeading(block.heading),
+        heading: block.heading,
+      }))
+    : [];
 ---
 
 <div class="docs-shell">
@@ -204,8 +219,21 @@ const nextEntry =
             </p>
           )}
 
+          {blockLinks.length > 0 && (
+            <nav class="doc-jump-nav" aria-label="On this page">
+              <span class="doc-jump-label">Sections</span>
+              <div class="doc-jump-links">
+                {blockLinks.map((item) => (
+                  <a class="doc-jump-link" href={`#${item.id}`}>
+                    {item.heading}
+                  </a>
+                ))}
+              </div>
+            </nav>
+          )}
+
           {activeModule.blocks.map((block) => (
-            <div class="doc-block">
+            <div class="doc-block" id={slugifyHeading(block.heading)}>
               <h3>{block.heading}</h3>
               {block.introHtml && <p class="doc-block-intro" set:html={block.introHtml} />}
               {block.table && (

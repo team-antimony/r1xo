@@ -857,6 +857,61 @@ details:not([open])::details-content {
   margin-top: 0;
 }
 
+/* ---- On-Page Section Jump Nav (dense reference chapters) ---- */
+.doc-jump-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
+  background: var(--bg-well);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+}
+
+.doc-jump-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.doc-jump-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.doc-jump-link {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--blue-hi);
+  background: rgba(47, 128, 255, 0.1);
+  border: 1px solid var(--border-blue-soft);
+  border-radius: var(--radius-xs);
+  text-decoration: none;
+  transition:
+    background var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.doc-jump-link:hover {
+  background: var(--blue-glow);
+  border-color: var(--border-blue);
+  color: var(--text-strong);
+}
+
+.doc-block[id] {
+  scroll-margin-top: var(--nav-offset);
+}
+
 /* ---- Doc Banners (Caution / Experimental / Info) ---- */
 .doc-banner {
   padding: var(--space-4) var(--space-5);

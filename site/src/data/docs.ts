@@ -543,7 +543,7 @@ python3 smoke_test.py --master master.yourdomain.tld:20810 --http-url https://ma
     badge: "Experimental",
     experimental: true,
     lead:
-      "Server-side script mods, client asset overrides, unsigned custom maps, and pre-join HTTP FastDL syncing.",
+      "Server-side script mods, mod.ff mounting, client asset overrides, unsigned custom maps, pre-join and mid-session HTTP FastDL syncing, and asset-pool diagnostics.",
     banner: {
       tone: "caution",
       label: "Caution — Work in Progress",
@@ -553,15 +553,15 @@ python3 smoke_test.py --master master.yourdomain.tld:20810 --http-url https://ma
     },
     quick: [
       { key: "server/userraw/scripts/", label: "Stable server GSC mods" },
-      { key: "cx_mod <name>", label: "Layered mod stacks (WIP)" },
-      { key: "cx_usermaps", label: "Unsigned usermaps (WIP)" },
-      { key: "r1_allowDownload 1", label: "HTTP FastDL sync (WIP)" },
+      { key: "codol_modPath / mod.ff", label: "Server & client mod zones" },
+      { key: "cx_usermaps rescan_fs", label: "Unsigned usermaps & IWI reload" },
+      { key: "r1_allowDownload 1", label: "Pre-join & mid-session FastDL" },
     ],
     blocks: [
       {
         heading: "Current Support Status",
         introHtml:
-          "Different parts of the modding pipeline are at different stages of maturity. Server-only GSC scripts work reliably today with zero client setup; client asset overrides, unsigned usermaps, and HTTP FastDL are still experimental.",
+          "Different parts of the modding pipeline are at different stages of maturity. Server-only GSC scripts work reliably today with zero client setup; server/client <code>mod.ff</code> mounting, loose asset overrides, unsigned usermaps, and HTTP FastDL are functional but still experimental.",
         table: {
           headers: ["Layer", "Status", "How it works today"],
           rows: [
@@ -571,32 +571,32 @@ python3 smoke_test.py --master master.yourdomain.tld:20810 --http-url https://ma
               "Auto-loaded via <code>codol_scriptMods</code> and preserved across launcher updates. Runs purely on the server — players need zero downloads.",
             ],
             [
-              "<strong>Layered mods</strong><br><code>cx_mod</code> &amp; <code>mod.ini</code>",
+              "<strong>Server <code>mod.ff</code> &amp; layered mods</strong><br><code>codol_modPath</code> / <code>cx_mod</code>",
               "<strong>Experimental</strong>",
-              "Stacks multiple folders from <code>mods\\&lt;name&gt;</code> over RCON, resolves <code>requires=</code> / <code>init=</code> / <code>uses=</code> dialect checks, and restarts the map.",
+              "Mounts <code>&lt;mod&gt;/mod.ff</code> (or <code>&lt;mod&gt;/zone/mod.ff</code>, including unsigned <code>IWffu100</code> zones) above stock archives and map zones, applying mod string tables automatically. Wired into <code>start-server.ps1</code> / <code>start-server.sh</code> via <code>-Mod</code>; <code>cx_mod</code> stacks folders from <code>mods/&lt;name&gt;</code> and checks <code>mod.ini</code> (<code>requires=</code>, <code>init=</code>, <code>uses=</code>).",
             ],
             [
               "<strong>Client asset overrides</strong><br><code>cx_clientmod</code> / <code>r1_clientMod</code>",
               "<strong>Experimental</strong>",
-              "Hooks the client's IIPS file reader so loose <code>.iwi</code>, <code>.cfg</code>, <code>.wav</code>, <code>.mp3</code>, and streamed <code>models/</code> load from disk while retail archives stay untouched. Directory enumeration is not hooked, so assets must be opened by exact path.",
+              "Loads client <code>mod.ff</code> and hooks the archive reader so loose <code>.iwi</code>, <code>.cfg</code>, <code>.wav</code>, <code>.mp3</code>, and streamed <code>models/</code> load from disk while retail archives stay untouched. Waits deterministically for <code>FS_Restart</code> and <code>mod.ff</code> completion. Directory enumeration is not hooked, so loose assets must be opened by exact path.",
             ],
             [
-              "<strong>Unsigned usermaps</strong><br><code>usermaps\\&lt;map&gt;\\*.ff</code>",
+              "<strong>Unsigned usermaps</strong><br><code>usermaps/&lt;map&gt;/*.ff</code>",
               "<strong>Experimental</strong>",
-              "Indexed by zone name with unsigned fastfiles (<code>IWffu100</code>) enabled by default (<code>mod_unsigned_zones=0</code> restores signature enforcement). Subject to engine asset-pool limits.",
+              "Indexed by zone name with unsigned fastfiles (<code>IWffu100</code>) enabled by default (<code>mod_unsigned_zones=0</code> restores signature enforcement). Servers support semicolon-separated <code>codol_usermapsPath</code> roots for <code>r1_usermap</code> advertisement. Subject to engine asset-pool limits.",
             ],
             [
               "<strong>HTTP FastDL</strong><br><code>sv_wwwDownload</code> / <code>sv_wwwBaseURL</code>",
               "<strong>Experimental</strong>",
-              "Pre-join WinHTTP downloader that checks <code>getinfo</code> for <code>r1_fastdl</code>, <code>r1_clientMod</code>, and <code>r1_usermap</code>, validates <code>manifest.json</code> SHA-256 digests and <code>IWff</code> headers, and stages files atomically.",
+              "Pre-join and mid-session WinHTTP downloader. Syncs both client mods and usermaps against <code>manifest.json</code> SHA-256 digests (so updated <code>.ff</code> or <code>images/*.iwi</code> files re-download automatically instead of being skipped), validates <code>IWff</code> headers, stages atomically, and triggers <code>FS_Restart</code> so new textures enter search paths immediately.",
             ],
           ],
         },
       },
       {
-        heading: "Mod, Usermap & FastDL Commands",
+        heading: "Client & Server Mod, Usermap & FastDL Commands",
         table: {
-          headers: ["Command", "Usage"],
+          headers: ["Command / Dvar", "Usage"],
           rows: [
             [
               "<code>cx_mod [name|add|remove|off]</code>",
@@ -604,18 +604,52 @@ python3 smoke_test.py --master master.yourdomain.tld:20810 --http-url https://ma
             ],
             [
               "<code>cx_clientmod [name|off]</code>",
-              "Activate or unload a client-side asset mod folder (triggers <code>FS_Restart</code> + <code>vid_restart</code> in lobby and runs <code>client_off.cfg</code> on unload).",
+              "Activate or unload a client-side asset mod folder (waits deterministically for <code>FS_Restart</code> + <code>mod.ff</code> load and runs <code>client_off.cfg</code> on unload).",
             ],
             [
-              "<code>cx_usermaps [rescan]</code>",
-              "List or re-index custom maps in <code>&lt;game_dir&gt;\\usermaps\\&lt;map&gt;\\*.ff</code> (or <code>mod_usermaps_dir</code> in <code>r1xo.ini</code>) without restarting the game.",
+              "<code>cx_usermaps [rescan|rescan_fs]</code>",
+              "List or re-index custom maps in <code>&lt;game_dir&gt;\\usermaps\\&lt;map&gt;\\*.ff</code> (or <code>mod_usermaps_dir</code> in <code>r1xo.ini</code>). Use <code>rescan_fs</code> to also trigger <code>FS_Restart</code> so newly added <code>images/*.iwi</code> enter search paths.",
             ],
             [
               "<code>cx_fastdl [status|cancel|test]</code>",
-              "Check or abort an active download (toggle globally with <code>r1_allowDownload 0|1</code>). Use <code>cx_fastdl test &lt;url&gt; &lt;mod|usermap&gt; &lt;name&gt;</code> to verify a FastDL manifest without joining.",
+              "Check or abort an active download (toggle globally with <code>r1_allowDownload 0|1</code>). Use <code>cx_fastdl test &lt;url&gt; &lt;mod|usermap&gt; &lt;name&gt;</code> to validate a FastDL manifest without joining.",
+            ],
+            [
+              "<code>cx_zone [load|loaded|asset|pools]</code>",
+              "Frontend zone inspection and read-only <code>cx_zone pools [all]</code> diagnostics to check asset-pool headroom when testing custom mods or usermaps.",
+            ],
+            [
+              "<code>codol_modPath</code> / <code>codol_usermapsPath</code>",
+              "Server dvars setting the active mod folder for <code>mod.ff</code> mounting and semicolon-separated usermap search roots for <code>r1_usermap</code> advertisement.",
             ],
           ],
         },
+      },
+      {
+        heading: "FastDL Sync Flow & Transfer Overlay",
+        introHtml:
+          "When <code>r1_allowDownload 1</code> is enabled on the client, FastDL runs automatically before map load and on mid-session mod/map switches whenever a server advertises <code>r1_fastdl</code> alongside <code>r1_clientMod</code> or <code>r1_usermap</code>.",
+        table: {
+          headers: ["Stage", "Behavior"],
+          rows: [
+            [
+              "1. Manifest &amp; Hash Diff",
+              "Fetches <code>&lt;baseURL&gt;/mods/&lt;name&gt;/manifest.json</code> or <code>usermaps/&lt;name&gt;/manifest.json</code> and compares every listed file against local SHA-256 digests. Unchanged files are skipped; updated or missing <code>.ff</code> and <code>images/*.iwi</code> files are queued.",
+            ],
+            [
+              "2. Transfer Window",
+              "Displays overall and per-file progress bars, live throughput (<code>MB/s</code> or <code>KB/s</code>), ETA, and persistent error messages with <strong>Retry</strong> / <strong>Close</strong> controls.",
+            ],
+            [
+              "3. Verification &amp; Mount",
+              "Validates SHA-256 digests and <code>IWff0100</code> / <code>IWffu100</code> magic on <code>.ff</code> files, moves staged files atomically, runs <code>FS_Restart</code> (<code>rescan_fs</code>) for new usermap textures, and resumes the join or mid-session mod switch.",
+            ],
+          ],
+        },
+        noteHtml:
+          "If a server switches <code>r1_clientMod</code> mid-session (for example during a map rotation) and the client does not have that mod locally, r1xo automatically routes through FastDL when <code>r1_allowDownload 1</code> is set.",
+        noteTone: "tip",
+        noteLabel: "Mid-Session Sync",
       },
       {
         heading: "Packaging a Mod & Generating a FastDL Manifest",
@@ -631,26 +665,52 @@ python tools/make-fastdl-manifest.py usermaps/mp_custom
 [mod]
 init=maps/mp/gametypes/_my_mod
 requires=r1dbg
-uses=ternary replacefunc
+uses=ternary preprocessor insert replacefunc mods
 
-# 3. Upload to static web host under:
+# 3. Upload static files to your web host:
 #    https://cdn.example.com/r1xo-fastdl/mods/my_mod/manifest.json
 #    https://cdn.example.com/r1xo-fastdl/usermaps/mp_custom/manifest.json
 
-# 4. Enable in server.cfg
+# 4. Enable in server.cfg (or pass -Mod / -FastDl to start-server.ps1 / start-server.sh)
 set sv_wwwDownload 1
 set sv_wwwBaseURL "https://cdn.example.com/r1xo-fastdl"
-set r1_clientMod "my_mod"`,
+set r1_clientMod "my_mod"
+set codol_modPath "mods/my_mod"`,
         },
         noteHtml:
-          "<strong>Known constraints:</strong> FastDL enforces a <strong>512 MB per-file</strong> and <strong>2 GB per-package</strong> cap, rejects path traversal and unlisted extensions, and requires <code>IWff0100</code> / <code>IWffu100</code> magic on <code>.ff</code> files. Optional <code>mod.cfg</code> runs server commands before restart, and <code>client_off.cfg</code> resets client dvars when a mod unloads.",
+          "<strong>Quoting &amp; limits:</strong> Always set <code>sv_wwwBaseURL</code> inside <code>server.cfg</code> / <code>codomp319.cfg</code> (or via <code>-FastDl</code>)—passing <code>+set sv_wwwBaseURL https://...</code> directly on a raw command line can truncate at <code>//</code> as a console comment. FastDL enforces a <strong>512 MB per-file</strong> and <strong>2 GB per-package</strong> cap, rejects path traversal and unlisted extensions, and requires <code>IWff0100</code> / <code>IWffu100</code> magic on <code>.ff</code> files.",
         noteTone: "caution",
         noteLabel: "Caution & Limits",
       },
+      {
+        heading: "Diagnostics & Troubleshooting",
+        table: {
+          headers: ["Check", "How to verify"],
+          rows: [
+            [
+              "Test FastDL before joining",
+              "Run <code>cx_fastdl test &lt;url&gt; mod &lt;name&gt;</code> or <code>cx_fastdl test &lt;url&gt; usermap &lt;name&gt;</code> in the in-game console to verify HTTP reachability, manifest schema, and file hashes.",
+            ],
+            [
+              "Inspect asset-pool headroom",
+              "Run <code>cx_zone pools</code> (or <code>cx_zone pools all</code>) to see current usage vs pool limits across weapons, materials, images, models, and sounds before shipping a heavy custom map or <code>mod.ff</code>.",
+            ],
+            [
+              "Refresh loose textures",
+              "If you drop new <code>images/*.iwi</code> into an existing usermap folder manually, run <code>cx_usermaps rescan_fs</code> to restart the search path without restarting the game.",
+            ],
+            [
+              "Clean mod unload",
+              "Include an optional <code>mod.cfg</code> (server commands run before restart) and <code>client_off.cfg</code> (resets client dvars when <code>cx_clientmod off</code> runs).",
+            ],
+          ],
+        },
+      },
     ],
     context: {
-      title: "Under the hood: cx_zone testing and failure modes",
-      bodyHtml: `<p><strong>Script compile errors:</strong> A GSC syntax or compile error halts <code>SV_LoadLevel</code> on the server and requires a process restart. Always test mod scripts on a spare port before touching a live server.</p>
+      title: "Under the hood: cx_zone testing, mod.ff mounting, and failure modes",
+      bodyHtml: `<p><strong>Script compile errors:</strong> A GSC syntax or compile error halts level load on the server and requires a process restart. Always test mod scripts on a spare port before touching a live server.</p>
+      <p><strong>Server <code>mod.ff</code> mounting:</strong> When <code>codol_modPath</code> is set, the server checks <code>&lt;mod&gt;/mod.ff</code> and <code>&lt;mod&gt;/zone/mod.ff</code> and mounts the zone above stock archives and map zones so custom assets and string tables take precedence.</p>
       <p><strong>Frontend zone inspection:</strong> <code>cx_zone load &lt;name&gt;</code>, <code>cx_zone loaded &lt;name&gt;</code>, and <code>cx_zone asset &lt;type&gt; &lt;name&gt;</code> queue custom fastfiles for inspection in the frontend menu only; those zones are automatically freed when a match starts.</p>`,
     },
   },
@@ -660,92 +720,475 @@ set r1_clientMod "my_mod"`,
     title: "GSC Scripting & Server Extensions",
     badge: "r1xo-server VM",
     lead:
-      "C-like preprocessor directives, lowered ternary operators, runtime function replacement (replaceFunc), utility helpers, and custom VM builtins added by r1xo-server.",
+      "Full reference for r1xo-server's GSC dialect and VM extensions: C-style preprocessor, lowered ternary operator, live function hooking, chat & identity hooks, sandboxed storage, bot control, and r1\\util.",
     quick: [
       { key: "#define / #if / #insert", label: "Preprocessor directives" },
-      { key: "cond ? a : b", label: "Lowered ternary operator" },
       { key: "replaceFunc(old, new)", label: "Live function hooking" },
+      { key: "onPlayerSay / storage*", label: "Chat hooks & persistence" },
       { key: "#include r1\\util", label: "Array & string utilities" },
     ],
     blocks: [
       {
-        heading: "Preprocessor, Paths & Ternary Lowering",
+        heading: "Script Loading Order & Mod Entry Points",
+        introHtml:
+          "Server-side GSC scripts require zero client downloads. Drop loose overrides into <code>server/userraw/scripts/</code> (preserved across launcher updates) or package a folder under <code>mods/&lt;name&gt;/</code> with an optional <code>mod.ini</code>. Every script resolves from the first root containing it:",
         table: {
-          headers: ["Feature", "Syntax &amp; behavior"],
+          headers: ["Priority / Control", "Behavior"],
           rows: [
             [
-              "Macros &amp; Conditionals",
-              "<code>#define</code> (object &amp; function-like), <code>#undef</code>, <code>#if</code> / <code>#elif</code> / <code>#else</code> / <code>#endif</code>, <code>#ifdef</code> / <code>#ifndef</code>, <code>#error</code>, and predefined <code>R1_SERVER</code> / <code>R1_GSC</code>.",
+              "1. <code>codol_scriptMods</code>",
+              "<code>|</code>-separated mod roots searched first (left to right), including auto-loaded <code>userraw/scripts/</code>. Per-category subfolders (<code>mp/</code>, <code>coop/</code>, <code>zm/</code>) are checked before the root.",
             ],
             [
-              "Header Inserts",
-              "<code>#insert \"path\"</code> includes directive-only headers (<code>#define</code> / <code>#if</code>) while preserving exact source line numbers for errors.",
+              "2. Server Overlays &amp; Library",
+              "<code>codol_scriptNativeOverlay</code> &rarr; <code>codol_scriptOverlay</code> &rarr; <code>scripts/overlay319/</code> &rarr; <code>scripts/r1/</code> (hosts <code>r1\\util</code> and built-in admin/MOTD scripts).",
             ],
             [
-              "Forward-Slash Paths",
-              "<code>common_scripts/utility::flag_set</code> and <code>#include common_scripts/utility;</code> work identically to backslash paths.",
+              "<code>codol_scriptModInit</code>",
+              "Space-separated entry points (up to 8) loaded after the gametype and server start scripts: <code>path</code> (calls <code>init</code>) or <code>path::func</code>.",
             ],
             [
-              "Ternary (<code>?:</code>)",
-              "Although CoD Online's raw compiler lacks <code>?:</code>, <code>r1xo-server</code> automatically lowers <code>cond ? a : b</code> before compilation so short-circuit ternary expressions work cleanly.",
+              "<code>codol_scriptDialect</code>",
+              "Read-only capability string published by the server: <code>ternary preprocessor insert replacefunc mods</code>. Mods declare <code>uses=</code> in <code>mod.ini</code> so <code>cx_mod</code> validates compatibility before restart.",
             ],
           ],
         },
-      },
-      {
-        heading: "Function Hooks & Builtin Extensions",
-        table: {
-          headers: ["API / Builtin", "What it provides"],
-          rows: [
-            [
-              "<code>replaceFunc</code> / <code>restoreFunc</code> / <code>isFuncReplaced</code>",
-              "Redirect any script function (calls, threads, engine callbacks) to your replacement function with identical arguments and <code>self</code>.",
-            ],
-            [
-              "String &amp; Type Helpers",
-              "<code>typeOf(val)</code>, <code>strFind</code>, <code>strStartsWith</code>, <code>strEndsWith</code>, <code>strTrim</code>, plus CoD4x builtins (<code>strTok</code>, <code>strRepl</code>, <code>toLower</code>, <code>sha256</code>, <code>getRealTime</code>) and <code>#include r1\\util</code> array helpers.",
-            ],
-            [
-              "Modding Builtins (VM)",
-              "<code>getFunction</code>, <code>onPlayerSay</code>, <code>printConsole</code>, <code>getIP</code>, <code>setName</code> / <code>resetName</code>, <code>setClanTag</code>, <code>int64*</code> / <code>castFloat</code> / <code>strtol</code> / <code>getChar</code>.",
-            ],
-            [
-              "Sandboxed I/O &amp; Bot Control",
-              "Sandboxed <code>file*</code> / <code>storage*</code> key-value persistence and script-driven bot commands (<code>isBot</code>, <code>botMovement</code>, <code>botAction</code>, <code>botWeapon</code>, <code>botStop</code>).",
-            ],
-          ],
-        },
-      },
-      {
-        heading: "Example: Preprocessor & replaceFunc",
         code: {
-          label: "server/userraw/scripts/maps/mp/_custom.gsc",
-          content: `#if R1_GSC >= 1
-#define LOG_PREFIX "[mod] "
-#endif
+          label: "mods/my_mod/mod.ini + _my_mod.gsc",
+          content: `# mods/my_mod/mod.ini
+[mod]
+init=maps/mp/gametypes/_my_mod::init
+uses=ternary preprocessor insert replacefunc mods
 
-main()
+// mods/my_mod/maps/mp/gametypes/_my_mod.gsc
+#include r1\\util;
+
+init()
 {
-    replaceFunc( common_scripts\\utility::flag_set, ::flag_set_hook );
+    level thread onPlayerConnect();
 }
 
-flag_set_hook( flagname )
+onPlayerConnect()
 {
-    printConsole( LOG_PREFIX + "Flag set: " + flagname + "\\n" );
-    level.flag[ flagname ] = 1;
-    level notify( flagname );
-    common_scripts\\utility::set_trigger_flag_permissions( flagname );
+    for ( ;; )
+    {
+        level waittill( "connected", player );
+        player iprintlnbold( "Welcome to " + getDvar( "sv_hostname" ) );
+    }
 }`,
         },
         noteHtml:
-          "<strong>Safe testing rule:</strong> A script compile error halts server level load. Always compile-test new GSC changes on a spare server port (e.g. <code>host.cmd -Port 28969</code>) before deploying to a live public server.",
+          "<strong>Safe testing rule:</strong> A GSC syntax or compile error halts level load and requires a server restart. Always test new scripts on a spare port (e.g. <code>host.cmd -Port 28969</code>) before deploying to a live public server.",
         noteTone: "caution",
         noteLabel: "Caution",
       },
+      {
+        heading: "Preprocessor Directives & Rules",
+        introHtml:
+          "A C-style preprocessor runs before compilation without shifting line numbers, so compile and runtime errors always point to your exact source line. Native GSC <code>#include</code>, <code>#using_animtree</code>, and <code>#animtree</code> pass through untouched.",
+        table: {
+          headers: ["Directive / Macro", "Syntax &amp; behavior"],
+          rows: [
+            [
+              "<code>#define NAME</code><br><code>#define NAME text</code>",
+              "Flag macro (evaluates to <code>1</code> in <code>#if</code>, expands to nothing in code) or object-like macro replaced across subsequent lines.",
+            ],
+            [
+              "<code>#define NAME(a, b) text</code>",
+              "Function-like macro (the <code>(</code> immediately follows <code>NAME</code>). Substitutes arguments <code>a</code>, <code>b</code> into <code>text</code>.",
+            ],
+            [
+              "<code>#undef NAME</code>",
+              "Removes a definition from that line onward; lines above keep the previous expansion.",
+            ],
+            [
+              "<code>#if</code> / <code>#elif</code> / <code>#else</code> / <code>#endif</code>",
+              "Supports integer literals, <code>defined(NAME)</code>, macros, unary <code>! ~ - +</code>, arithmetic, comparisons, bitwise <code>&amp; |</code>, logical <code>&amp;&amp; ||</code>, and parentheses. Undefined names evaluate to <code>0</code>. Legacy <code>#if [!]isSyscallDefined &lt;name&gt;</code> also works.",
+            ],
+            [
+              "<code>#ifdef</code> / <code>#ifndef</code>",
+              "Shorthand for <code>#if defined(NAME)</code> and <code>#if !defined(NAME)</code>.",
+            ],
+            [
+              "<code>#insert \"path\"</code>",
+              "Loads a directive-only header (<code>#define</code>, <code>#if</code>) through the script roots. Code statements are disallowed in inserted headers so line numbers never drift.",
+            ],
+            [
+              "<code>#error message</code>",
+              "Aborts script load immediately with <code>message</code>.",
+            ],
+            [
+              "Predefined macros",
+              "<code>R1_SERVER</code> (<code>1</code>) and <code>R1_GSC</code> (<code>1</code>) are available inside <code>#if</code> expressions only and never expand in regular code.",
+            ],
+          ],
+        },
+        code: {
+          label: "maps/mp/gametypes/_mod_defs.gsh & usage in .gsc",
+          content: `// maps/mp/gametypes/_mod_defs.gsh (directives only)
+#define MOD_TAG "^5[r1xo]^7 "
+#define MAX_STREAK 5
+#define CLAMP01(x) ((x) < 0 ? 0 : ((x) > 1 ? 1 : (x)))
+
+// maps/mp/gametypes/_my_mod.gsc
+#insert "maps/mp/gametypes/_mod_defs.gsh"
+#if !defined(R1_GSC) || R1_GSC < 1
+#error This mod requires r1xo-server R1_GSC >= 1
+#endif`,
+        },
+        noteHtml:
+          "Macro names are <strong>case-sensitive</strong> (unlike GSC identifiers) and are never expanded inside strings, after <code>.</code> (fields), <code>::</code> (function pointers), <code>\\</code>, before <code>::</code> or <code>\\</code> (paths), or after <code>#</code> / <code>%</code> (animtrees). Each file starts with a clean macro table.",
+        noteTone: "info",
+        noteLabel: "Expansion Rules",
+      },
+      {
+        heading: "Forward-Slash Paths & Ternary Operator (?:)",
+        introHtml:
+          "Both conveniences are lowered before the compiler runs so scripts remain readable without breaking line numbers.",
+        table: {
+          headers: ["Feature", "Rules &amp; caveats"],
+          rows: [
+            [
+              "Forward-Slash Paths",
+              "<code>common_scripts/utility::flag_set</code> and <code>#include common_scripts/utility;</code> match their backslash equivalents. A <code>name/name</code> sequence is treated as a path only when followed immediately by <code>::</code> or used with <code>#include</code> / <code>#using_animtree</code>; division (<code>a / b</code>, <code>a/b</code>) is unaffected.",
+            ],
+            [
+              "Ternary (<code>cond ? a : b</code>)",
+              "Standard C precedence (lower than all binary operators, right-associative) with true short-circuit evaluation: <code>isDefined(x) ? x.score : 0</code> never evaluates <code>x.score</code> when <code>x</code> is undefined.",
+            ],
+            [
+              "Ternary Caveats",
+              "Each ternary lowers into a helper appended at the end of the file (called with the same <code>self</code>), so runtime errors inside a branch report at end-of-file. Avoid thousands of ternaries in one file, and use explicit <code>if</code>/<code>else</code> if targeting external raw compilers.",
+            ],
+          ],
+        },
+        code: {
+          label: "maps/mp/gametypes/_paths_ternary.gsc",
+          content: `#include common_scripts/utility;
+
+formatStatus( player )
+{
+    team = isDefined( player.pers["team"] ) ? player.pers["team"] : "spectator";
+    state = player isBot() ? "BOT" : ( isAlive( player ) ? "ALIVE" : "DEAD" );
+    return team + " (" + state + ")";
+}`,
+        },
+      },
+      {
+        heading: "Runtime Function Hooking (replaceFunc & getFunction)",
+        introHtml:
+          "Hook or wrap stock gametype functions at runtime without duplicating entire retail script files. Replacements persist until the next map load or <code>map_restart</code>.",
+        table: {
+          headers: ["Builtin", "Signature &amp; behavior"],
+          rows: [
+            [
+              "<code>replaceFunc</code>",
+              "<code>replaceFunc( &lt;old&gt;, &lt;new&gt; )</code> — redirects every call, thread, function-pointer call, and engine callback targeting script function <code>old</code> to <code>new</code> with identical arguments and <code>self</code>. Re-replacing updates the target; cycles (<code>a &rarr; b &rarr; a</code>) are rejected.",
+            ],
+            [
+              "<code>restoreFunc</code>",
+              "<code>restoreFunc( &lt;fn&gt; )</code> — restores <code>fn</code> to its original bytecode and returns <code>true</code> if it was replaced, <code>false</code> otherwise.",
+            ],
+            [
+              "<code>isFuncReplaced</code>",
+              "<code>isFuncReplaced( &lt;fn&gt; )</code> — returns <code>true</code> if <code>fn</code> currently has an active replacement.",
+            ],
+            [
+              "<code>getFunction</code>",
+              "<code>getFunction( &lt;scriptPath&gt;, &lt;funcName&gt; )</code> — looks up any compiled script function by path and name at runtime (case-insensitive, slashes normalized, optional <code>.gsc</code>) and returns a function pointer or <code>undefined</code>.",
+            ],
+          ],
+        },
+        code: {
+          label: "maps/mp/gametypes/_hook_example.gsc",
+          content: `init()
+{
+    target = getFunction( "common_scripts/utility", "flag_set" );
+    if ( isDefined( target ) && !isFuncReplaced( target ) )
+        replaceFunc( target, ::flag_set_logged );
+}
+
+flag_set_logged( flagname )
+{
+    printConsole( "[flag] ", flagname );
+    level.flag[ flagname ] = 1;
+    level notify( flagname );
+    common_scripts/utility::set_trigger_flag_permissions( flagname );
+}`,
+        },
+        noteHtml:
+          "Only <strong>script functions</strong> can be replaced—engine builtins cannot. Taking a pointer to a builtin (<code>::getEnt</code>) produces a tiny per-file wrapper, so replacing it affects only pointer calls in that file. Calls already executing inside <code>old</code> finish normally.",
+        noteTone: "info",
+        noteLabel: "Scope & Limits",
+      },
+      {
+        heading: "Strings, Types, 64-Bit Math & Casting",
+        introHtml:
+          "Extends the inherited CoD4x library (<code>strTok</code>, <code>strRepl</code>, <code>toLower</code>, <code>getSubStr</code>, <code>sha256</code>, <code>getRealTime</code>) with byte-exact string helpers, type inspection, casting, and signed 64-bit integer operations (represented as decimal strings so values never truncate in 32-bit GSC ints).",
+        table: {
+          headers: ["Builtin", "Signature &amp; return value"],
+          rows: [
+            [
+              "<code>typeOf</code>",
+              "<code>typeOf( val )</code> — returns <code>\"undefined\"</code>, <code>\"int\"</code>, <code>\"float\"</code>, <code>\"string\"</code>, <code>\"istring\"</code>, <code>\"vector\"</code>, <code>\"array\"</code>, <code>\"struct\"</code>, <code>\"entity\"</code>, <code>\"function\"</code>, or <code>\"animation\"</code>.",
+            ],
+            [
+              "<code>strFind</code>",
+              "<code>strFind( str, search [, start] )</code> — 0-based index of the first case-sensitive match at or after <code>start</code>, or <code>-1</code>.",
+            ],
+            [
+              "<code>strStartsWith</code> / <code>strEndsWith</code>",
+              "<code>strStartsWith( str, prefix )</code> / <code>strEndsWith( str, suffix )</code> — case-sensitive boolean check.",
+            ],
+            [
+              "<code>strICmp</code>",
+              "<code>strICmp( a, b )</code> — case-insensitive compare: <code>0</code> when equal, negative if <code>a &lt; b</code>, positive if <code>a &gt; b</code>.",
+            ],
+            [
+              "<code>strTrim</code> / <code>getChar</code>",
+              "<code>strTrim( str )</code> strips leading/trailing spaces, tabs, and newlines (max 1,023 chars). <code>getChar( str, idx )</code> returns a 1-character string or <code>\"\"</code> if out of range.",
+            ],
+            [
+              "<code>castFloat</code> / <code>strtol</code>",
+              "<code>castFloat( val )</code> converts int/float/string to float (<code>0.0</code> on non-numeric string). <code>strtol( str [, base] )</code> parses a signed 32-bit int (base <code>0</code> or <code>2..36</code>, default <code>10</code>).",
+            ],
+            [
+              "<code>int64Op</code>",
+              "<code>int64Op( a, op, b )</code> — accepts int, float, or decimal string. Arithmetic/bitwise ops (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>, <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code>, <code>min</code>, <code>max</code>) return a decimal string; comparisons (<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>) return a boolean.",
+            ],
+            [
+              "<code>int64ToInt</code> / <code>int64IsInt</code>",
+              "<code>int64IsInt( val )</code> checks whether <code>val</code> fits in signed 32-bit range; <code>int64ToInt( val )</code> narrows to a 32-bit GSC int.",
+            ],
+          ],
+        },
+        code: {
+          label: "maps/mp/gametypes/_types_math.gsc",
+          content: `parseHexColor( raw )
+{
+    clean = strTrim( raw );
+    if ( strStartsWith( clean, "#" ) )
+        clean = getSubStr( clean, 1 );
+    return strtol( clean, 16 );
+}
+
+addBigXp( currentStr, bonus )
+{
+    total = int64Op( currentStr, "+", bonus );
+    return int64IsInt( total ) ? int64ToInt( total ) : total;
+}`,
+        },
+      },
+      {
+        heading: "Chat Hooks, Console Logging & Player Identity",
+        introHtml:
+          "Intercept or rewrite chat messages, write production-safe server logs, and inspect or customize player names and clan tags.",
+        table: {
+          headers: ["Builtin / Method", "Signature &amp; behavior"],
+          rows: [
+            [
+              "<code>onPlayerSay</code>",
+              "<code>onPlayerSay( ::callback )</code> — registers up to 32 deduplicated chat hooks (cleared on map reload). Called on the speaker as <code>self [[ cb ]]( message, mode )</code> with control bytes stripped. Return <code>0</code>/<code>false</code> or <code>\"\"</code> to suppress the message, a non-empty string to rewrite it, or <code>undefined</code>/<code>1</code> to pass through.",
+            ],
+            [
+              "<code>printConsole</code>",
+              "<code>printConsole( arg1 [, arg2, ...] )</code> — concatenates arguments (up to 2,047 bytes) and prints a line to the server console in both debug and release builds (unlike developer-only <code>println</code>).",
+            ],
+            [
+              "<code>&lt;player&gt; getIP()</code>",
+              "Returns the player's remote IP string (without port), or <code>\"0.0.0.0\"</code> for bots.",
+            ],
+            [
+              "<code>&lt;player&gt; setName( name )</code><br><code>&lt;player&gt; resetName()</code>",
+              "Changes the player's live display name (strips control bytes, <code>\\</code>, <code>;</code>, <code>\"</code>) and caches their original name for <code>resetName()</code>.",
+            ],
+            [
+              "<code>&lt;player&gt; setClanTag( tag )</code>",
+              "Sets or clears (<code>\"\"</code>) the player's clan tag (sanitized, up to 15 chars) and broadcasts updated userinfo.",
+            ],
+          ],
+        },
+        code: {
+          label: "maps/mp/gametypes/_chat_commands.gsc",
+          content: `init()
+{
+    onPlayerSay( ::handleChat );
+}
+
+handleChat( msg, mode )
+{
+    clean = strTrim( msg );
+    if ( !strStartsWith( clean, "!" ) )
+        return undefined;
+
+    args = strTok( clean, " " );
+    if ( strICmp( args[0], "!whoami" ) == 0 )
+    {
+        self iprintln( "Name: " + self.name + " | IP: " + self getIP() );
+        return false; // hide command from public chat
+    }
+    if ( strICmp( args[0], "!tag" ) == 0 && args.size >= 2 )
+    {
+        self setClanTag( args[1] );
+        self iprintln( "Clan tag updated." );
+        return false;
+    }
+    return undefined;
+}`,
+        },
+        noteHtml:
+          "<code>onPlayerSay</code> guards against re-entrancy if a callback triggers chat output, and resets automatically on map change or <code>map_restart</code>. Register hooks inside your mod's <code>init()</code>.",
+        noteTone: "tip",
+        noteLabel: "Tip",
+      },
+      {
+        heading: "Sandboxed File I/O & Key-Value Storage",
+        introHtml:
+          "Persist match stats, allowlists, or mod settings safely on disk. Every path is confined to <code>codol_scriptDataPath</code> (defaults to <code>&lt;fs_homepath&gt;/scriptdata</code>); absolute paths, <code>..</code>, drive letters, wildcards, and depths beyond 3 subdirectories are rejected.",
+        table: {
+          headers: ["Builtin", "Signature &amp; behavior"],
+          rows: [
+            [
+              "<code>fileRead</code>",
+              "<code>fileRead( path )</code> — reads a sandboxed file up to <strong>1 MiB</strong> and returns its contents as a string (<code>\"\"</code> if missing or invalid path).",
+            ],
+            [
+              "<code>fileWrite</code>",
+              "<code>fileWrite( path, data [, append] )</code> — writes or appends (when <code>append != 0</code>) up to <strong>1 MiB</strong> total, creating parent directories automatically. Returns boolean.",
+            ],
+            [
+              "<code>fileExists</code> / <code>fileRemove</code>",
+              "<code>fileExists( path )</code> and <code>fileRemove( path )</code> check or delete a sandboxed file and return a boolean.",
+            ],
+            [
+              "<code>storageSet</code> / <code>storageGet</code>",
+              "<code>storageSet( key, value )</code> stores a stringified value in the in-memory KV store (max <strong>8,192</strong> entries, 256-byte keys, 8,192-byte values). <code>storageGet( key )</code> returns the string or <code>undefined</code>.",
+            ],
+            [
+              "<code>storageHas</code> / <code>storageRemove</code>",
+              "<code>storageHas( key )</code> checks existence; <code>storageRemove( key )</code> deletes an entry and returns whether it existed.",
+            ],
+            [
+              "<code>storageDump</code> / <code>storageLoad</code>",
+              "<code>storageDump( [filename] )</code> atomically writes all KV entries (default <code>storage.kv</code>) via a <code>.tmp</code> rename and returns a boolean. <code>storageLoad( [filename] )</code> loads entries and returns the count loaded.",
+            ],
+          ],
+        },
+        code: {
+          label: "maps/mp/gametypes/_kv_persistence.gsc",
+          content: `init()
+{
+    count = storageLoad( "mymod/scores.kv" );
+    printConsole( "[mymod] Loaded ", count, " saved records" );
+}
+
+recordWin( player )
+{
+    key = "wins:" + player getGuid();
+    cur = storageHas( key ) ? strtol( storageGet( key ), 10 ) : 0;
+    storageSet( key, cur + 1 );
+    storageDump( "mymod/scores.kv" );
+}`,
+        },
+      },
+      {
+        heading: "Script-Driven Bot Control",
+        introHtml:
+          "Drive plain or combat bots directly through the server's usercmd input pipeline for custom AI, training ranges, or automated tests.",
+        table: {
+          headers: ["Method", "Signature &amp; behavior"],
+          rows: [
+            [
+              "<code>&lt;player&gt; isBot()</code>",
+              "Returns <code>true</code> if the player slot is a bot, <code>false</code> for human clients.",
+            ],
+            [
+              "<code>&lt;bot&gt; botMovement( fwd, right )</code>",
+              "Sets analog movement axes clamped to <code>-127..127</code> (positive <code>fwd</code> moves forward, positive <code>right</code> strafes right).",
+            ],
+            [
+              "<code>&lt;bot&gt; botAction( action )</code>",
+              "Prefix <code>+</code> to hold, <code>-</code> to release, or omit prefix to pulse once. Supported actions: <code>attack</code>/<code>fire</code>, <code>melee</code>, <code>reload</code>, <code>use</code>/<code>activate</code>, <code>prone</code>, <code>crouch</code>/<code>stance</code>, <code>jump</code>/<code>gostand</code>, <code>ads</code>/<code>speed_throw</code>, <code>sprint</code>/<code>holdbreath</code>, <code>frag</code>, <code>smoke</code>.",
+            ],
+            [
+              "<code>&lt;bot&gt; botWeapon( weaponName )</code>",
+              "Switches to an owned weapon (also matches composed 3.19 variants by base internal name). Returns <code>true</code> on success.",
+            ],
+            [
+              "<code>&lt;bot&gt; botStop()</code>",
+              "Clears all scripted movement axes and held button inputs for this bot.",
+            ],
+          ],
+        },
+        code: {
+          label: "maps/mp/gametypes/_bot_drill.gsc",
+          content: `runBurstDrill( bot )
+{
+    if ( !bot isBot() )
+        return;
+
+    bot botMovement( 127, 0 );      // move forward
+    bot botAction( "+ads" );        // hold aim-down-sights
+    wait 0.4;
+    bot botAction( "+fire" );       // burst fire
+    wait 0.35;
+    bot botStop();                  // release movement & buttons
+}`,
+        },
+      },
+      {
+        heading: "Standard Utility Library (#include r1\\util;)",
+        introHtml:
+          "Include <code>#include r1\\util;</code> in any script to use 15 non-mutating array, string, and math helpers for 0-indexed lists (<code>0 .. size - 1</code>). Every array helper returns a new array without modifying its input.",
+        table: {
+          headers: ["Category", "Functions"],
+          rows: [
+            [
+              "Search &amp; Removal",
+              "<code>arrayContains( list, val )</code>, <code>arrayIndexOf( list, val )</code> (<code>-1</code> if absent), <code>arrayRemoveValue( list, val )</code>, <code>arrayRemoveIndex( list, idx )</code>.",
+            ],
+            [
+              "Transform &amp; Slice",
+              "<code>arrayCombine( a, b )</code>, <code>arrayReverse( list )</code>, <code>arraySlice( list, start [, end] )</code>, <code>arrayRandom( list )</code>, <code>arrayShuffle( list )</code>.",
+            ],
+            [
+              "Higher-Order",
+              "<code>arrayFilter( list, ::predicate )</code> keeps elements where <code>[[ predicate ]]( elem )</code> is true; <code>arrayMap( list, ::fn )</code> maps elements (omitting <code>undefined</code> results).",
+            ],
+            [
+              "Strings &amp; Math",
+              "<code>strJoin( list [, sep] )</code>, <code>strRepeat( str, count )</code>, <code>strPadLeft( str, len [, pad] )</code>, <code>clampValue( val, low, high )</code>.",
+            ],
+          ],
+        },
+        code: {
+          label: "maps/mp/gametypes/_util_example.gsc",
+          content: `#include r1\\util;
+
+isAliveHuman( p )
+{
+    return isAlive( p ) && !p isBot();
+}
+
+getPlayerName( p )
+{
+    return p.name;
+}
+
+listAliveHumans()
+{
+    alive = arrayFilter( level.players, ::isAliveHuman );
+    names = arrayMap( alive, ::getPlayerName );
+    return strJoin( names, ", " );
+}`,
+        },
+      },
     ],
     context: {
-      title: "Script search order and mod.ini dialect checks",
-      bodyHtml: `<p><code>r1xo-server</code> compiles each script from the first root containing it: <code>codol_scriptMods</code> (including auto-loaded <code>userraw/scripts/</code>), <code>codol_scriptNativeOverlay</code>, <code>codol_scriptOverlay</code>, <code>scripts/overlay319/</code>, and <code>scripts/r1/</code>. Mods can declare <code>uses=ternary preprocessor insert replacefunc mods</code> in <code>mod.ini</code> so <code>cx_mod</code> checks <code>codol_scriptDialect</code> before restarting.</p>`,
+      title: "Under the hood: compile workflow, logging, and reload lifecycle",
+      bodyHtml: `<p><strong>Compile &amp; Debug Workflow:</strong> Two source-preserving passes (preprocessor + ternary lowering) run before the retained script compiler, keeping line numbers exact. Because any syntax error aborts level load, validate edits on an isolated server port (<code>host.cmd -Port 28969</code>) before restarting a live server. Use <code>printConsole(...)</code> for logs that must appear in release builds, since stock <code>println</code> is developer-only.</p>
+      <p><strong>Reload Lifecycle:</strong> <code>replaceFunc</code> hooks, <code>getFunction</code> lookups, and <code>onPlayerSay</code> callbacks are bound to the active compiled script program and clear automatically on map change or <code>map_restart</code>. Key-value entries in <code>storageSet</code> persist in memory until overwritten or cleared, and survive server restarts once saved with <code>storageDump()</code>.</p>
+      <p><strong>Full Source Reference:</strong> Browse <a href="https://github.com/team-antimony/r1xo-server/blob/main/scripts/r1/README-gsc.md" target="_blank" rel="noopener"><code>scripts/r1/README-gsc.md</code></a> and <a href="https://github.com/team-antimony/r1xo-server/blob/main/scripts/r1/r1/util.gsc" target="_blank" rel="noopener"><code>scripts/r1/r1/util.gsc</code></a> in the server repository.</p>`,
     },
   },
   {
